@@ -1,0 +1,4072 @@
+{
+  "source_id": "netsuite",
+  "run_id": "netsuite-20261201213349-b98f",
+  "raw_catalog": "thoughtfocus_nsk",
+  "raw_schema": "tf_gpt_keka_ns_raw_daily",
+  "target_catalog": "semantic_builder_poc",
+  "target_schema": "netsuite_silver",
+  "tables": [
+    {
+      "source_table": "get_ns_customers",
+      "target_table": "customers",
+      "comment": "One row per customer (client company) of the services business, from NetSuite. Has 221 rows; 3 rows look alike but are kept as separate customers. Used as the parent for projects.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sequential row number of the raw export (1 to 226 with gaps). Unique, but not a business identifier; use customer_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_id",
+          "source_type": "LONG",
+          "target_column": "customer_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite internal customer number. Unique per row and the key that projects and allocations refer to.",
+          "drop": false,
+          "decision_ids": [
+            "1781302e1e7c4ae9a295b7fa1b1ea523",
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "customer_code",
+          "source_type": "STRING",
+          "target_column": "customer_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer code from the CRM/accounting system (for example C73060, or all digits for 17 customers). Unique per customer.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_name",
+          "source_type": "STRING",
+          "target_column": "customer_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer display name. Unique in this table.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_legal_name",
+          "source_type": "STRING",
+          "target_column": "customer_legal_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Registered legal name of the customer. Unique in this table.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_type_id",
+          "source_type": "INT",
+          "target_column": "customer_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code for the customer type. Always 13 in this export.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_type",
+          "source_type": "STRING",
+          "target_column": "customer_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer type label. Always 'CUSTOMER-Closed Won' in this export, so it does not separate customers.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary_id",
+          "source_type": "INT",
+          "target_column": "subsidiary_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the company entity (subsidiary) that owns the customer relationship. 200 of 221 rows are subsidiary 7.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary",
+          "source_type": "STRING",
+          "target_column": "subsidiary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Owning subsidiary shown as the full hierarchy path, parent to child, separated by ' : '.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary_no_hierarchy_id",
+          "source_type": "INT",
+          "target_column": "subsidiary_no_hierarchy_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Same subsidiary code as subsidiary_id (identical values in this export).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary_no_hierarchy",
+          "source_type": "STRING",
+          "target_column": "subsidiary_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Name of the owning subsidiary without the parent path, for example 'ThoughtFocus Inc (USA)'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_id",
+          "source_type": "INT",
+          "target_column": "vertical_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the industry vertical the customer belongs to. 0 means not assigned (16 customers).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical name such as Payments or Capital Markets. Empty text for the 16 customers with vertical_id 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency_id",
+          "source_type": "INT",
+          "target_column": "currency_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the customer's billing currency (2 = USD, 5 = INR).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency",
+          "source_type": "STRING",
+          "target_column": "currency",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing currency code of the customer: USD (209 customers) or INR (12).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_inactive",
+          "source_type": "BYTE",
+          "target_column": "is_inactive",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if the customer is marked inactive in NetSuite, otherwise 0. Only 2 customers are inactive.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_created_date",
+          "source_type": "STRING",
+          "target_column": "customer_created_date",
+          "target_type": "TIMESTAMP",
+          "transform": {
+            "action": "cast",
+            "to_type": "timestamp",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the customer was created in NetSuite. Stored as text in the raw data and converted to a timestamp.",
+          "drop": false,
+          "decision_ids": [
+            "5e88bf8cc1fb40e483628f4f7e4bd49a"
+          ]
+        },
+        {
+          "source_column": "customer_last_modified_date",
+          "source_type": "STRING",
+          "target_column": "customer_last_modified_date",
+          "target_type": "TIMESTAMP",
+          "transform": {
+            "action": "cast",
+            "to_type": "timestamp",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the customer was last changed in NetSuite. Stored as text in the raw data and converted to a timestamp.",
+          "drop": false,
+          "decision_ids": [
+            "5e88bf8cc1fb40e483628f4f7e4bd49a"
+          ]
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer (all rows fall within two seconds on 2026-11-11). Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer (same two-second window as the load). Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp (for example '11/7/2026 12:37 pm') of when the record was fetched from the NetSuite API. Kept as text in M/d/yyyy format.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "master_customer",
+          "source_type": "STRING",
+          "target_column": "master_customer",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Name of the parent or master customer group. 189 distinct values for 221 customers, so several customers can share one master.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "customer_id"
+      ],
+      "decision_ids": [
+        "1781302e1e7c4ae9a295b7fa1b1ea523",
+        "5e88bf8cc1fb40e483628f4f7e4bd49a",
+        "1e46a2ff29d9408cbede8d580543b7a2"
+      ]
+    },
+    {
+      "source_table": "get_ns_employees",
+      "target_table": "employees",
+      "comment": "One row per employee or contractor from NetSuite (3,700 rows, 872 inactive). Includes one placeholder row (employee id -5, dates 1997-01-01) that is not a real person. Parent of timesheets and allocations.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sequential row number of the raw export (1 to 3,700). Not a business identifier; use employee_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_employee_id",
+          "source_type": "INT",
+          "target_column": "employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite internal employee number; unique and the key that timesheets and allocations refer to. The value -5 is a placeholder row, not a person.",
+          "drop": false,
+          "decision_ids": [
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "emp_code",
+          "source_type": "STRING",
+          "target_column": "emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee code used by HR (mostly digits, e.g. 106763). Unique, but the placeholder row holds a name instead of a code.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "first_name",
+          "source_type": "STRING",
+          "target_column": "first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee first name (personal data). Empty on 1 row.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "middle_name",
+          "source_type": "STRING",
+          "target_column": "middle_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee middle name (personal data). Empty on 2,172 of 3,700 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_name",
+          "source_type": "STRING",
+          "target_column": "last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee last name (personal data). Empty on 12 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "email_address",
+          "source_type": "STRING",
+          "target_column": "email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work email address (personal data). Empty on 6 rows; 3,676 distinct values so a few addresses are shared.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "hire_date",
+          "source_type": "DATE",
+          "target_column": "hire_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date the employee joined. Only the placeholder row holds 1997-01-01.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "release_date",
+          "source_type": "DATE",
+          "target_column": "release_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date the employee left or is planned to leave. 1997-01-01 is the dominant 'no end date' placeholder (2,792 of 3,700 rows, including the placeholder row), 1901-01-01 appears on 41 rows, and one row has 2033-12-31. Dates before hire_date therefore do not mean a data error.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "job_title",
+          "source_type": "STRING",
+          "target_column": "job_title",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Job title. Empty on 23 rows; 319 distinct values.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_supervisor_id",
+          "source_type": "INT",
+          "target_column": "supervisor_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the direct supervisor (an employee_id). 0 means no supervisor recorded (49 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_supervisor",
+          "source_type": "STRING",
+          "target_column": "supervisor",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Supervisor name text. Empty where supervisor_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_subsidiary_id",
+          "source_type": "INT",
+          "target_column": "subsidiary_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the company entity that employs the person. 3,006 of 3,700 are subsidiary 14 (India).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_subsidiary",
+          "source_type": "STRING",
+          "target_column": "subsidiary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Name of the employing subsidiary, for example 'ThoughtFocus Inc (USA)'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_department_id",
+          "source_type": "INT",
+          "target_column": "department_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department code. 0 means not assigned (166 rows); 22 (Delivery) covers 3,068 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_department",
+          "source_type": "STRING",
+          "target_column": "department",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department name. Empty text where department_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_location_id",
+          "source_type": "INT",
+          "target_column": "location_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work location code. 0 means not assigned (19 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_location",
+          "source_type": "STRING",
+          "target_column": "location",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work location name, such as 'Bengaluru, India'. Empty text where location_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_vertical_id",
+          "source_type": "INT",
+          "target_column": "vertical_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical code the employee is aligned to. 0 means not assigned (22 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical name. Empty text where vertical_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_horizontal_id",
+          "source_type": "INT",
+          "target_column": "horizontal_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Horizontal (service line) code. 0 means not assigned, which applies to 2,510 of 3,700 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_horizontal",
+          "source_type": "STRING",
+          "target_column": "horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Horizontal (service line) name such as Technology or Product. Empty text for 2,510 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employment_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "employment_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employment status code. Dropped: completely empty (3,700 of 3,700 rows).",
+          "drop": true,
+          "decision_ids": [
+            "eba7160ff9f34942aaed9ff15f70a7a1"
+          ]
+        },
+        {
+          "source_column": "employment_status",
+          "source_type": "STRING",
+          "target_column": "employment_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employment status label. Dropped: completely empty (3,700 of 3,700 rows).",
+          "drop": true,
+          "decision_ids": [
+            "eba7160ff9f34942aaed9ff15f70a7a1"
+          ]
+        },
+        {
+          "source_column": "is_job_resource",
+          "source_type": "BYTE",
+          "target_column": "is_job_resource",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if the person can be assigned to projects as a resource (3,537 rows), 0 otherwise (163).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "labor_cost",
+          "source_type": "BYTE",
+          "target_column": "labor_cost",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Labor cost flag from NetSuite. Always 0 in this export, so it carries no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_job_manager",
+          "source_type": "BYTE",
+          "target_column": "is_job_manager",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if the person can be a project manager (140 rows), otherwise 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_employee_type_id",
+          "source_type": "INT",
+          "target_column": "employee_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee type code (3 regular, 5 contractor, 4 statutory). 0 means not assigned (34 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_employee_type",
+          "source_type": "STRING",
+          "target_column": "employee_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee type name: Regular Employee, Contractor or Statutory Employee. Empty text where the code is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "contract_start_date",
+          "source_type": "DATE",
+          "target_column": "contract_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Contract start date. Placeholder 1997-01-01 on 3,699 of 3,700 rows; the other row is 2025-01-10, so it is not usable as a real start date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "contract_end_date",
+          "source_type": "DATE",
+          "target_column": "contract_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Contract end date. Placeholder 1997-01-01 on 3,699 of 3,700 rows; the other row is 2025-05-10, so it is not usable as a real end date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employee_level",
+          "source_type": "STRING",
+          "target_column": "employee_level",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Grade or level label of the employee. Empty on 2,532 of 3,700 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employee_skills",
+          "source_type": "STRING",
+          "target_column": "employee_skills",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Free-text skill list (up to 500 characters). Empty on 614 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_work_calendar_id",
+          "source_type": "INT",
+          "target_column": "work_calendar_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the holiday/work calendar that applies to the employee. 0 on 1 row.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_work_calendar",
+          "source_type": "STRING",
+          "target_column": "work_calendar",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Name of the work calendar, e.g. 'Bangalore Calendar'. Empty on 1 row.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_hybrid_captive",
+          "source_type": "BOOLEAN",
+          "target_column": "is_hybrid_captive",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "True for 147 employees flagged as hybrid captive; false for the rest.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employee_created_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "employee_created_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the employee record was created in NetSuite.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employee_last_modified_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "employee_last_modified_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the employee record was last changed in NetSuite. All values fall on 2026-11-25.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer (2026-11-25). Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_inactive",
+          "source_type": "BYTE",
+          "target_column": "is_inactive",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if the employee record is inactive (872 rows), otherwise 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp (M/d/yyyy h:mm am/pm) of when the record was fetched from the NetSuite API. Kept as text.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "employee_id"
+      ],
+      "decision_ids": [
+        "eba7160ff9f34942aaed9ff15f70a7a1",
+        "1e46a2ff29d9408cbede8d580543b7a2"
+      ]
+    },
+    {
+      "source_table": "get_ns_projects",
+      "target_table": "projects",
+      "comment": "One row per project (customer, internal and leave projects) from NetSuite, 668 rows. project_id identifies a project; project_code is not unique (6 codes are shared by two projects each). Parent of tasks, allocations and timesheets.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sequential row number of the raw export (1 to 668). Not a business identifier; use project_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_id",
+          "source_type": "INT",
+          "target_column": "project_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite internal project number. Unique per row and the key that tasks, allocations and timesheets refer to.",
+          "drop": false,
+          "decision_ids": [
+            "626c92d1e22d411096eee9d54f39c6b8",
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "project_code",
+          "source_type": "STRING",
+          "target_column": "project_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Business project code such as OPP5119 (opportunity-based). Not unique: 6 codes are used by two different projects each (12 rows), so do not use it as a key.",
+          "drop": false,
+          "decision_ids": [
+            "626c92d1e22d411096eee9d54f39c6b8"
+          ]
+        },
+        {
+          "source_column": "project_name",
+          "source_type": "STRING",
+          "target_column": "project_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project display name. 631 distinct values for 668 projects, so names repeat.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_id",
+          "source_type": "INT",
+          "target_column": "customer_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer the project is for (customers.customer_id). Null on 8 projects (mostly internal or placeholder projects); all 660 non-null values match a customer.",
+          "drop": false,
+          "decision_ids": [
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "customer_code",
+          "source_type": "STRING",
+          "target_column": "customer_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer code. Dropped: completely empty; customers are linked via customer_id.",
+          "drop": true,
+          "decision_ids": [
+            "832634d40bfe4596abe96eb210e7a8e8"
+          ]
+        },
+        {
+          "source_column": "customer_name",
+          "source_type": "STRING",
+          "target_column": "customer_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Customer name copied onto the project. Empty text on the 8 projects without a customer_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_start_date",
+          "source_type": "DATE",
+          "target_column": "project_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Planned or actual project start date (2018-01-01 to 2026-11-24).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_end_date",
+          "source_type": "DATE",
+          "target_column": "project_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Planned project end date (2025-01-03 to 2030-12-31). Far-future dates may be open-ended placeholders.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_status_id",
+          "source_type": "INT",
+          "target_column": "project_status_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project status code (1 Closed, 2 In Progress, 5 Awarded, 17 Completed).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_status",
+          "source_type": "STRING",
+          "target_column": "project_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project status: In Progress (306), Completed (292), Closed (60) or Awarded (10).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_id",
+          "source_type": "INT",
+          "target_column": "vertical_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical code of the project. Null on 2 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical name. Empty text on 2 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal_id",
+          "source_type": "INT",
+          "target_column": "horizontal_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Horizontal (service line) code of the project. Null on 2 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal",
+          "source_type": "STRING",
+          "target_column": "horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Horizontal (service line) name: Technology, IDO or Common. Empty text on 2 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_total_value",
+          "source_type": "STRING",
+          "target_column": "project_total_value",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Total contract value of the project in the project currency (project_currency). 0 on many internal or non-billable projects. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "7dffb4d51cd644c583351da6facdd9c3"
+          ]
+        },
+        {
+          "source_column": "project_total_cost",
+          "source_type": "STRING",
+          "target_column": "project_total_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Total planned cost of the project in the project currency. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "7dffb4d51cd644c583351da6facdd9c3"
+          ]
+        },
+        {
+          "source_column": "project_contract_margin",
+          "source_type": "STRING",
+          "target_column": "project_contract_margin",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Contract margin amount (value minus cost) in the project currency. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "7dffb4d51cd644c583351da6facdd9c3"
+          ]
+        },
+        {
+          "source_column": "project_contract_margin_percent",
+          "source_type": "STRING",
+          "target_column": "project_contract_margin_percent",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Contract margin as text with a % sign (for example '52.0%'). Empty on 419 of 668 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_contract_req_margin_percent",
+          "source_type": "STRING",
+          "target_column": "project_contract_req_margin_percent",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Required margin target as text with a % sign. Almost always empty: only 1 of 668 rows has a value ('49.6%').",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_created_date",
+          "source_type": "STRING",
+          "target_column": "project_created_date",
+          "target_type": "TIMESTAMP",
+          "transform": {
+            "action": "cast",
+            "to_type": "timestamp",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the project was created in NetSuite. Stored as text in the raw data and converted to a timestamp.",
+          "drop": false,
+          "decision_ids": [
+            "5e88bf8cc1fb40e483628f4f7e4bd49a"
+          ]
+        },
+        {
+          "source_column": "project_last_modified_date",
+          "source_type": "STRING",
+          "target_column": "project_last_modified_date",
+          "target_type": "TIMESTAMP",
+          "transform": {
+            "action": "cast",
+            "to_type": "timestamp",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the project was last changed in NetSuite. Stored as text in the raw data and converted to a timestamp.",
+          "drop": false,
+          "decision_ids": [
+            "5e88bf8cc1fb40e483628f4f7e4bd49a"
+          ]
+        },
+        {
+          "source_column": "last_modified_datetime1",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "last_modified_datetime1",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Duplicate modification timestamp. Dropped: completely empty (668 of 668 rows).",
+          "drop": true,
+          "decision_ids": [
+            "832634d40bfe4596abe96eb210e7a8e8"
+          ]
+        },
+        {
+          "source_column": "ns_entity_id",
+          "source_type": "STRING",
+          "target_column": "ns_entity_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite entity id. Dropped: completely empty (668 of 668 rows).",
+          "drop": true,
+          "decision_ids": [
+            "832634d40bfe4596abe96eb210e7a8e8"
+          ]
+        },
+        {
+          "source_column": "entity_status",
+          "source_type": "INT",
+          "target_column": "entity_status",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Entity status code. Dropped: completely empty (668 of 668 rows).",
+          "drop": true,
+          "decision_ids": [
+            "832634d40bfe4596abe96eb210e7a8e8"
+          ]
+        },
+        {
+          "source_column": "project_expense_type_id",
+          "source_type": "INT",
+          "target_column": "project_expense_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Expense type code (-2 Regular on 666 projects, -3 Overhead on 2). Negative values are NetSuite system codes.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_expense_type",
+          "source_type": "STRING",
+          "target_column": "project_expense_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Expense type name: Regular or Overhead.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allow_time",
+          "source_type": "INT",
+          "target_column": "allow_time",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if time can be booked on the project (667 projects), 0 on 1.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_partner_id",
+          "source_type": "INT",
+          "target_column": "project_partner_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the partner responsible for the project (employees.employee_id). Null on 50 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_partner",
+          "source_type": "STRING",
+          "target_column": "project_partner",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Partner as text 'employee code name'. Empty text on 50 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager_id",
+          "source_type": "INT",
+          "target_column": "project_manager_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the project manager (employees.employee_id). Null on 5 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager",
+          "source_type": "STRING",
+          "target_column": "project_manager",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project manager name text. Empty on 5 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_delivery_head_id",
+          "source_type": "INT",
+          "target_column": "project_delivery_head_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the delivery head. Null on 36 projects; 4 distinct people.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_delivery_head",
+          "source_type": "STRING",
+          "target_column": "project_delivery_head",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Delivery head as text 'employee code name'. Empty text on 36 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_vertical_head_id",
+          "source_type": "INT",
+          "target_column": "project_vertical_head_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the vertical head. Null on 33 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_vertical_head",
+          "source_type": "STRING",
+          "target_column": "project_vertical_head",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Vertical head as text 'employee code name'. Empty text on 33 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary_id",
+          "source_type": "INT",
+          "target_column": "subsidiary_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the company entity that owns the project (7 = USA on 562 projects, 14 = India on 104).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary",
+          "source_type": "STRING",
+          "target_column": "subsidiary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Name of the owning subsidiary, for example 'ThoughtFocus Inc (USA)'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "limit_time_to_assignees",
+          "source_type": "INT",
+          "target_column": "limit_time_to_assignees",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if only assigned resources may book time on the project (666 projects), else 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allow_expenses",
+          "source_type": "INT",
+          "target_column": "allow_expenses",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if expenses can be booked on the project (665 projects), else 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "job_billing_type_id",
+          "source_type": "STRING",
+          "target_column": "job_billing_type_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Job billing type code. 'CB' (charge-based) on 667 projects; one row holds the literal text 'null' instead of a real null.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "job_billing_type",
+          "source_type": "STRING",
+          "target_column": "job_billing_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Job billing type name: 'Charge-Based' for 667 projects, empty text on 1.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_billing_type_id",
+          "source_type": "INT",
+          "target_column": "project_billing_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project billing model code (1 to 10).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_billing_type",
+          "source_type": "STRING",
+          "target_column": "project_billing_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project billing model: Time & Effort (306), Milestone (96), Non Billable (67), Monthly Fixed - Recurring (63), License Fees, Transaction Based, AMC, Fixed Price, Cost Plus, Fixed Date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "time_approval_id",
+          "source_type": "INT",
+          "target_column": "time_approval_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Time approval rule code (2 on 662 projects, 1 on 6).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "time_approval",
+          "source_type": "STRING",
+          "target_column": "time_approval",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Who approves time on the project: 'Project Time Approver' or 'Project Time Approver or Default Time Approver'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_type_id",
+          "source_type": "INT",
+          "target_column": "project_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project type code (1 Customer, 2 Internal, 3 Leave).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_type",
+          "source_type": "STRING",
+          "target_column": "project_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project type: Customer Project (565), Internal Project (98) or Leave Project (5).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_percent_complete",
+          "source_type": "STRING",
+          "target_column": "project_percent_complete",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Percent complete as text. Always '0.0%' in this export, so it is not a usable progress measure.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_remaining_time",
+          "source_type": "STRING",
+          "target_column": "project_remaining_time",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Remaining work on the project, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "7dffb4d51cd644c583351da6facdd9c3"
+          ]
+        },
+        {
+          "source_column": "project_actual_time",
+          "source_type": "STRING",
+          "target_column": "project_actual_time",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Actual time booked. Dropped: completely empty (668 of 668 rows).",
+          "drop": true,
+          "decision_ids": [
+            "832634d40bfe4596abe96eb210e7a8e8"
+          ]
+        },
+        {
+          "source_column": "project_currency_id",
+          "source_type": "INT",
+          "target_column": "project_currency_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the project currency (2 USD on 562, 5 INR on 104, 6 DOP, 7 PHP).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_currency",
+          "source_type": "STRING",
+          "target_column": "project_currency",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Currency code of the project's value, cost and revenue amounts: USD, INR, DOP or PHP.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_inactive",
+          "source_type": "INT",
+          "target_column": "is_inactive",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "1 if the project is inactive in NetSuite (41 projects), otherwise 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer (2026-11-25). Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp of when the record was fetched from the NetSuite API. Kept as text.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_horizontal_id",
+          "source_type": "INT",
+          "target_column": "sub_horizontal_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sub-horizontal (sub service line) code. Null on 73 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_horizontal",
+          "source_type": "STRING",
+          "target_column": "sub_horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sub-horizontal name such as 'Product & Application Engineering' or Data. Empty text on 73 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department_id",
+          "source_type": "INT",
+          "target_column": "department_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department code of the project. 0 means not assigned (23 projects); 22 (Delivery) covers 587.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department",
+          "source_type": "STRING",
+          "target_column": "department",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department name. Empty text where department_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "comments",
+          "source_type": "STRING",
+          "target_column": "comments",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Free-text comments on the project (up to about 1,000 characters). Empty on 176 of 668 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sow_billing_type_id",
+          "source_type": "INT",
+          "target_column": "sow_billing_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing type code taken from the statement of work (SOW). Null on 31 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sow_billing_type",
+          "source_type": "STRING",
+          "target_column": "sow_billing_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing type name from the SOW. Empty text on 31 projects; can differ from project_billing_type.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "planned_work",
+          "source_type": "DOUBLE",
+          "target_column": "planned_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Planned work on the project, probably in hours. 0 on 205 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "calculated_work",
+          "source_type": "DOUBLE",
+          "target_column": "calculated_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work calculated from the project plan, probably in hours. 0 on 206 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "actual_work",
+          "source_type": "DOUBLE",
+          "target_column": "actual_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work actually logged on the project, probably in hours. 0 on 254 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "remaining_work",
+          "source_type": "DOUBLE",
+          "target_column": "remaining_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work still to do on the project, probably in hours. 0 on 268 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocated_work",
+          "source_type": "DOUBLE",
+          "target_column": "allocated_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work allocated to resources on the project, probably in hours. 0 on 200 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "total_revenue",
+          "source_type": "DOUBLE",
+          "target_column": "total_revenue",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Total revenue of the project in the project currency. 0 on 274 projects; one project has a negative value.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "planned_revenue",
+          "source_type": "DOUBLE",
+          "target_column": "planned_revenue",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Planned revenue in the project currency. 0 on 310 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "recognized_revenue",
+          "source_type": "DOUBLE",
+          "target_column": "recognized_revenue",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Revenue recognized so far in the project currency. 0 on 318 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_war_project",
+          "source_type": "STRING",
+          "target_column": "is_war_project",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "'Y' for 9 projects flagged as WAR projects, 'N' for the other 659. Exact business meaning of WAR is not documented in the data.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "project_id"
+      ],
+      "decision_ids": [
+        "626c92d1e22d411096eee9d54f39c6b8",
+        "832634d40bfe4596abe96eb210e7a8e8",
+        "7dffb4d51cd644c583351da6facdd9c3",
+        "5e88bf8cc1fb40e483628f4f7e4bd49a",
+        "1e46a2ff29d9408cbede8d580543b7a2"
+      ]
+    },
+    {
+      "source_table": "ns_project_tasks",
+      "target_table": "project_tasks",
+      "comment": "One row per project task (work item or milestone) from NetSuite, 2,594 rows. 13 tasks point to project numbers that do not exist in the projects table; those project numbers are set to null.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sequential row number of the raw export (1 to 2,594). Not a business identifier; use task_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_id",
+          "source_type": "LONG",
+          "target_column": "task_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite internal task number. Unique per row; timesheets and allocations refer to it.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_name",
+          "source_type": "STRING",
+          "target_column": "task_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Task display name; 1,900 distinct values for 2,594 tasks, so names repeat across projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_project_id",
+          "source_type": "INT",
+          "target_column": "project_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "2357",
+              "13266",
+              "15108",
+              "15111",
+              "20696"
+            ],
+            "key": []
+          },
+          "comment": "Project the task belongs to (projects.project_id). Null for the 13 tasks whose project number (2357, 13266, 15108, 15111, 20696) does not exist in the projects table.",
+          "drop": false,
+          "decision_ids": [
+            "fd09d11f7bbc4939a202b5c34203e8ae"
+          ]
+        },
+        {
+          "source_column": "status_code",
+          "source_type": "STRING",
+          "target_column": "status_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Task status code: PROGRESS, NOTSTART or COMPLETE.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "status",
+          "source_type": "STRING",
+          "target_column": "status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Task status: In Progress (1,531), Not Started (705) or Completed (358).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_non_billable_task",
+          "source_type": "BOOLEAN",
+          "target_column": "is_non_billable_task",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "True for 701 tasks that are not billed to the customer; false for 1,893.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "planned_work",
+          "source_type": "STRING",
+          "target_column": "planned_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Planned work on the task, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "actual_work",
+          "source_type": "STRING",
+          "target_column": "actual_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work actually logged on the task, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "allocated_work",
+          "source_type": "STRING",
+          "target_column": "allocated_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work allocated to resources on the task, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "remaining_work",
+          "source_type": "STRING",
+          "target_column": "remaining_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work still to do on the task, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "work_completed_percent",
+          "source_type": "STRING",
+          "target_column": "work_completed_percent",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Share of work completed, as text with a % sign (for example '0.0%'). Not converted to a number.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "calculated_work",
+          "source_type": "STRING",
+          "target_column": "calculated_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work calculated from the plan, probably in hours. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "ra_work_completed_percent",
+          "source_type": "STRING",
+          "target_column": "ra_work_completed_percent",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Share of work completed based on resource allocations, as text with a % sign. Not converted to a number.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "tf_planned_work",
+          "source_type": "STRING",
+          "target_column": "tf_planned_work",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Alternative planned work figure (ThoughtFocus custom field). Empty on 2,562 of 2,594 tasks, which become null; only 32 tasks have a value.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "constraint_type_code",
+          "source_type": "STRING",
+          "target_column": "constraint_type_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Scheduling constraint code: FIXEDSTART (2,301 tasks) or ASAP (293).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "constraint_type",
+          "source_type": "STRING",
+          "target_column": "constraint_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Scheduling constraint: 'Fixed Start' or 'As Soon As Possible'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_created_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "task_created_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the task was created in NetSuite. Null on 2,320 of 2,594 tasks.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_last_modified_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "task_last_modified_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the task was last changed in NetSuite.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_owner_id",
+          "source_type": "INT",
+          "target_column": "owner_employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee who owns the task (employees.employee_id). All values match an employee.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "start_date",
+          "source_type": "DATE",
+          "target_column": "start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Task start date (2018-01-01 to 2027-06-29).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "end_date",
+          "source_type": "DATE",
+          "target_column": "end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Task end date. 1997-01-01 is a placeholder on 300 tasks, and 308 tasks end before they start, so check dates before computing durations.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_milestone",
+          "source_type": "BOOLEAN",
+          "target_column": "is_milestone",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "True for 400 tasks that are billing milestones; false for the other 2,194.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "milestone_amount",
+          "source_type": "STRING",
+          "target_column": "milestone_amount",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing amount attached to the task (currency not stored here; presumably the project currency). Non-zero on 325 of 400 milestone tasks but also on 72 tasks that are not milestones, so filter on is_milestone before summing. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "91e58ca493e640d18c4bcd7456a0edb2"
+          ]
+        },
+        {
+          "source_column": "generate_milestone_rule",
+          "source_type": "BOOLEAN",
+          "target_column": "generate_milestone_rule",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "True for 392 tasks set to generate a milestone billing rule; it does not always match is_milestone.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "finish_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "finish_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Placeholder: always 1997-01-01 00:00:00 in this export, so it is not a real finish date. Use end_date instead.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp of when the record was fetched from the NetSuite API. Kept as text.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "task_id"
+      ],
+      "decision_ids": [
+        "fd09d11f7bbc4939a202b5c34203e8ae",
+        "91e58ca493e640d18c4bcd7456a0edb2"
+      ]
+    },
+    {
+      "source_table": "ns_resource_allocation_bulk",
+      "target_table": "resource_allocations",
+      "comment": "One row per planned allocation of an employee to a project task for a date range, from NetSuite (31,514 rows). All rows are kept; 26 rows repeat another row in every field except the ids and are flagged in is_repeat_allocation.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Sequential row number of the raw export (1 to 31,514). Unique; the row key used to tell repeated allocations apart.",
+          "drop": false,
+          "decision_ids": [
+            "b9264f2c38ae480eabbfea0eac24a043"
+          ]
+        },
+        {
+          "source_column": "record_id",
+          "source_type": "LONG",
+          "target_column": "record_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite record number of the allocation; unique and equal in range to allocation_id. Do not join to record_id in the timesheets table (no values match).",
+          "drop": false,
+          "decision_ids": [
+            "c037080244194ae9bc5a1592331bcba1"
+          ]
+        },
+        {
+          "source_column": "allocation_id",
+          "source_type": "LONG",
+          "target_column": "allocation_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite resource allocation number. Unique per row.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "role_code",
+          "source_type": "STRING",
+          "target_column": "role_code",
+          "target_type": "BIGINT",
+          "transform": {
+            "action": "cast",
+            "to_type": "bigint",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the role the resource fills on the allocation (115 distinct). 0 means no role (9,475 rows). Identifier stored as text in the raw data and converted to a whole number.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "role",
+          "source_type": "STRING",
+          "target_column": "role",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Role name. Empty text where role_code is 0 (9,475 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resource1_id",
+          "source_type": "INT",
+          "target_column": "resource1_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Secondary resource reference. 0 on 31,513 of 31,514 rows; one row holds 2331, so it is effectively unused.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_resource_id",
+          "source_type": "INT",
+          "target_column": "employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee being allocated (employees.employee_id). All values match an employee; 2,510 distinct employees.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_project_id",
+          "source_type": "INT",
+          "target_column": "project_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Project the allocation is on (projects.project_id). All 31,514 rows match a project.",
+          "drop": false,
+          "decision_ids": [
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "ns_customer_id",
+          "source_type": "INT",
+          "target_column": "customer_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "0"
+            ],
+            "key": []
+          },
+          "comment": "Customer of the allocation (customers.customer_id). Null on 1,437 rows where the source holds 0. This is not always 'no customer': 208 of those rows are on projects whose customer is 1364 (Transaction Network Services, Inc), while the other 1,229 are on projects without a customer. The customer can be derived through project_id.",
+          "drop": false,
+          "decision_ids": [
+            "3216c2d79afa495bb8b48d2f25753496"
+          ]
+        },
+        {
+          "source_column": "ns_task_id",
+          "source_type": "LONG",
+          "target_column": "task_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "0"
+            ],
+            "key": []
+          },
+          "comment": "Task the allocation is on (project_tasks.task_id). Null on 1 row where the source holds 0 (no task).",
+          "drop": false,
+          "decision_ids": [
+            "80bb31a9738044a1b0b6f9ee95c99574"
+          ]
+        },
+        {
+          "source_column": "notes",
+          "source_type": "STRING",
+          "target_column": "notes",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Free-text note on the allocation. Empty on 31,480 of 31,514 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "request_by_resource_id",
+          "source_type": "INT",
+          "target_column": "requested_by_employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee who requested the allocation (employees.employee_id). 36 distinct requesters.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_calendar_id",
+          "source_type": "INT",
+          "target_column": "work_calendar_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the work calendar used for the allocation. 0 means not assigned (51 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_calendar",
+          "source_type": "STRING",
+          "target_column": "work_calendar",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work calendar name, for example 'Bangalore Calendar' (21,455 rows). Empty text where the code is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocation_start_date",
+          "source_type": "DATE",
+          "target_column": "allocation_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "First day of the allocation (2018-01-10 to 2026-12-01).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocation_end_date",
+          "source_type": "DATE",
+          "target_column": "allocation_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Last day of the allocation (2025-01-31 to 2030-12-31). Never before the start date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocation_type_id",
+          "source_type": "INT",
+          "target_column": "allocation_type_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Allocation type code (2 Soft on 31,441 rows, 1 Hard on 73).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocation_type",
+          "source_type": "STRING",
+          "target_column": "allocation_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Allocation type: Soft (tentative) or Hard (committed).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocated_hours",
+          "source_type": "STRING",
+          "target_column": "allocated_hours",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Hours allocated to the resource (likely per day or per period, not stated). 0 on 5,314 rows. Stored as text in the raw data and converted to a number.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "allocated_unit_code",
+          "source_type": "STRING",
+          "target_column": "allocated_unit_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Unit code of the allocated hours. Dropped: completely empty (31,514 of 31,514 rows).",
+          "drop": true,
+          "decision_ids": [
+            "eba7160ff9f34942aaed9ff15f70a7a1"
+          ]
+        },
+        {
+          "source_column": "allocated_unit",
+          "source_type": "STRING",
+          "target_column": "allocated_unit",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Unit name of the allocated hours. Dropped: completely empty (31,514 of 31,514 rows).",
+          "drop": true,
+          "decision_ids": [
+            "eba7160ff9f34942aaed9ff15f70a7a1"
+          ]
+        },
+        {
+          "source_column": "unit_rate",
+          "source_type": "STRING",
+          "target_column": "unit_rate",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Rate per unit. 0 on 31,513 of 31,514 rows (one row has 1.71), so it is effectively unused. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "standard_cost",
+          "source_type": "STRING",
+          "target_column": "standard_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Standard cost. Always 0 in this export, so it carries no information. Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "resource_role_id",
+          "source_type": "INT",
+          "target_column": "resource_role_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Resource role code. 0 on 31,504 of 31,514 rows; only 10 rows have a role.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resource_role",
+          "source_type": "STRING",
+          "target_column": "resource_role",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Resource role name such as Engineer. Empty text on 31,504 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resource_percent",
+          "source_type": "STRING",
+          "target_column": "resource_percent",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Percent of the resource's capacity, as text. Empty on 31,494 rows; the other 20 hold '0.0%'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "wbs_unit_price",
+          "source_type": "STRING",
+          "target_column": "wbs_unit_price",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "double",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Unit price from the work breakdown structure (WBS), 134 distinct values; currency not stored (presumably the project currency). Stored as text in the raw data.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "billing_item_id",
+          "source_type": "STRING",
+          "target_column": "billing_item_id",
+          "target_type": "BIGINT",
+          "transform": {
+            "action": "cast",
+            "to_type": "bigint",
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the billing item (service type) for the allocation, e.g. 121 = Revenue - Tech. 0 means none (12,801 rows). Identifier stored as text in the raw data and converted to a whole number.",
+          "drop": false,
+          "decision_ids": [
+            "cefd59fc229f4efe9af524044ae6f883"
+          ]
+        },
+        {
+          "source_column": "billing_item",
+          "source_type": "STRING",
+          "target_column": "billing_item",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing item name such as 'Revenue - Tech' or 'Non - Billable'. Empty text where billing_item_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "allocation_last_modified_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "allocation_last_modified_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the allocation was last changed in NetSuite. 1997-01-01 is a placeholder on 11,454 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp of when the record was fetched from the NetSuite API. Empty on 11,454 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": null,
+          "source_type": null,
+          "target_column": "is_repeat_allocation",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "duplicate_flag",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [
+              "resource1_id",
+              "ns_resource_id",
+              "ns_project_id",
+              "ns_customer_id",
+              "ns_task_id",
+              "role_code",
+              "role",
+              "notes",
+              "request_by_resource_id",
+              "work_calendar_id",
+              "work_calendar",
+              "allocation_start_date",
+              "allocation_end_date",
+              "allocation_type_id",
+              "allocation_type",
+              "allocated_hours",
+              "allocated_unit_code",
+              "allocated_unit",
+              "unit_rate",
+              "standard_cost",
+              "resource_role_id",
+              "resource_role",
+              "resource_percent",
+              "wbs_unit_price",
+              "billing_item_id",
+              "billing_item",
+              "allocation_last_modified_date",
+              "created_datetime",
+              "modified_datetime",
+              "api_date"
+            ]
+          },
+          "comment": "True when another row has identical values in every allocation field (only the ids differ); the 26 repeated allocations are kept and flagged so reports can exclude them if needed.",
+          "drop": false,
+          "decision_ids": [
+            "b9264f2c38ae480eabbfea0eac24a043"
+          ]
+        }
+      ],
+      "business_key": [
+        "allocation_id"
+      ],
+      "decision_ids": [
+        "b9264f2c38ae480eabbfea0eac24a043",
+        "3216c2d79afa495bb8b48d2f25753496",
+        "80bb31a9738044a1b0b6f9ee95c99574",
+        "cefd59fc229f4efe9af524044ae6f883",
+        "eba7160ff9f34942aaed9ff15f70a7a1",
+        "1e46a2ff29d9408cbede8d580543b7a2",
+        "c037080244194ae9bc5a1592331bcba1"
+      ]
+    },
+    {
+      "source_table": "ns_timesheet",
+      "target_table": "timesheets",
+      "comment": "One row per timesheet line (employee, day, project, task) from NetSuite, 407,310 rows from 2025-03-25 to 2026-11-30. Hours must be read from duration_hours, not from the clock-style columns. Zero project/task numbers are set to null.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "timesheet_line_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Unique id of the timesheet line (one row per line). This is the row key; record_id is not unique.",
+          "drop": false,
+          "decision_ids": [
+            "6149498167ea4d32a65ed10fea8f7f1f"
+          ]
+        },
+        {
+          "source_column": "record_id",
+          "source_type": "LONG",
+          "target_column": "record_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "NetSuite record number of the line. One value (2851829) appears on two rows, so it is not a key. It does not match record_id in the allocations table.",
+          "drop": false,
+          "decision_ids": [
+            "6149498167ea4d32a65ed10fea8f7f1f",
+            "c037080244194ae9bc5a1592331bcba1"
+          ]
+        },
+        {
+          "source_column": "timesheet_date",
+          "source_type": "DATE",
+          "target_column": "timesheet_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Calendar day the time was worked (2025-03-25 to 2026-11-30).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ns_employee_id",
+          "source_type": "INT",
+          "target_column": "employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee who logged the time (employees.employee_id). All values match an employee.",
+          "drop": false,
+          "decision_ids": [
+            "1e46a2ff29d9408cbede8d580543b7a2"
+          ]
+        },
+        {
+          "source_column": "ns_project_id",
+          "source_type": "INT",
+          "target_column": "project_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "0"
+            ],
+            "key": []
+          },
+          "comment": "Project the time was booked to (projects.project_id). Null on 4 lines where the source holds 0 (no project).",
+          "drop": false,
+          "decision_ids": [
+            "6c248ba691b14de4b8f4a274d62de198"
+          ]
+        },
+        {
+          "source_column": "ns_task_id",
+          "source_type": "LONG",
+          "target_column": "task_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "0"
+            ],
+            "key": []
+          },
+          "comment": "Task the time was booked to (project_tasks.task_id). Null on 158 lines where the source holds 0 (no task).",
+          "drop": false,
+          "decision_ids": [
+            "1b1bb45846bb4427b16908b2ec5f2c56"
+          ]
+        },
+        {
+          "source_column": "timesheet_hours",
+          "source_type": "STRING",
+          "target_column": "hours_clock_text",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Logged time as text in hours:minutes form (for example '4:30' = 4.5 hours). Not a decimal; use duration_hours for calculations.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_hours_new",
+          "source_type": "DOUBLE",
+          "target_column": "hours_new_unreliable",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Misread version of the logged time: the clock text turned into a number, so 4:30 became 4.3 instead of 4.5. Differs from the correct hours on 15,422 rows; do not use, use duration_hours.",
+          "drop": false,
+          "decision_ids": [
+            "b6e616473ad448a485337d58c8b79d2d"
+          ]
+        },
+        {
+          "source_column": "timesheet_item",
+          "source_type": "STRING",
+          "target_column": "timesheet_item",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing item (service type) of the line, such as 'Revenue - Tech', 'Revenue - DO' or 'Non - Billable'. Empty text on 26,912 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_billable",
+          "source_type": "BOOLEAN",
+          "target_column": "is_billable",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "True if the line is billable to the customer (290,149 rows), false otherwise (117,161).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "notes",
+          "source_type": "STRING",
+          "target_column": "notes",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Free-text note written by the employee (up to about 3,700 characters; may contain personal or customer details). Empty on 373,788 of 407,310 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "rejection_notes",
+          "source_type": "STRING",
+          "target_column": "rejection_notes",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Free-text reason given when a line was rejected. Empty on 407,073 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "type_code",
+          "source_type": "STRING",
+          "target_column": "type_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Time type code. Always 'A' (actual time).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "type",
+          "source_type": "STRING",
+          "target_column": "type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Time type. Always 'Actual Time', so it does not separate rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "status_code",
+          "source_type": "INT",
+          "target_column": "status_code",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Approval status code (1 Open, 2 Pending Approval, 3 Approved, 4 Rejected).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "status",
+          "source_type": "STRING",
+          "target_column": "status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Approval status: Approved (387,127), Pending Approval (15,987), Rejected (3,388) or Open (808).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_id",
+          "source_type": "LONG",
+          "target_column": "timesheet_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Number of the timesheet that groups the line. 70,960 distinct values for 407,310 lines, so it repeats across lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "subsidiary",
+          "source_type": "STRING",
+          "target_column": "subsidiary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee's subsidiary as the full hierarchy path, parent to child, separated by ' : '.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department_id",
+          "source_type": "INT",
+          "target_column": "department_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department code on the line. 0 means not assigned (1,532 lines).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department",
+          "source_type": "STRING",
+          "target_column": "department",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Department name. Empty text where department_id is 0; 26 distinct names for 22 codes, so spellings vary.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "location_id",
+          "source_type": "INT",
+          "target_column": "location_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work location code on the line.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "location",
+          "source_type": "STRING",
+          "target_column": "location",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Work location name, for example 'Bengaluru, India' (223,805 lines).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_class_id",
+          "source_type": "INT",
+          "target_column": "billing_class_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing class code. 0 (none) on 407,289 of 407,310 lines; only 21 lines have a class.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_class",
+          "source_type": "STRING",
+          "target_column": "billing_class",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing class name. Empty text on 407,289 lines; only 21 lines have a value.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_subsidiary_id",
+          "source_type": "INT",
+          "target_column": "billing_subsidiary_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Code of the subsidiary that bills the line (7 or 14). 0 on 117,160 lines, close to the 117,161 non-billable lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_subsidiary",
+          "source_type": "STRING",
+          "target_column": "billing_subsidiary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Billing subsidiary as hierarchy path. Empty text where billing_subsidiary_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_id",
+          "source_type": "INT",
+          "target_column": "vertical_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical code of the line. 0 means not assigned (26,795 lines).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Industry vertical name. Mixes full names and abbreviations for the same code (for example 'Banking & Insurance' and 'BI', 'Capital Markets' and 'CM'), so group by vertical_id. Empty text where vertical_id is 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "mgr_emp_id",
+          "source_type": "INT",
+          "target_column": "manager_employee_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Employee number of the manager linked to the line (employees.employee_id); likely the approver. 0 means none recorded (26,478 lines).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "charge_billing",
+          "source_type": "STRING",
+          "target_column": "charge_billing",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Charge billing text. Always an empty string in this export, so it carries no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_created_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "timesheet_created_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the timesheet line was created in NetSuite. 1997-01-01 is a placeholder on 4 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_modified_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "timesheet_modified_date",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Date and time the timesheet line was last changed in NetSuite. 1997-01-01 is a placeholder on 4 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_created_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was first loaded into the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "ingested_modified_at",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Technical timestamp of when the row was last written in the raw layer. Not a business date.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_date",
+          "source_type": "STRING",
+          "target_column": "api_date",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Text timestamp of when the record was fetched from the NetSuite API. Empty on 281,256 of 407,310 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "duration_decimal",
+          "source_type": "DOUBLE",
+          "target_column": "duration_hours",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": []
+          },
+          "comment": "Hours worked on the line as a decimal number (4:30 is stored as 4.5). Use this column for all hour totals. Up to 99; 2 lines exceed 24 hours and 4,240 are zero.",
+          "drop": false,
+          "decision_ids": [
+            "b6e616473ad448a485337d58c8b79d2d"
+          ]
+        }
+      ],
+      "business_key": [
+        "timesheet_line_id"
+      ],
+      "decision_ids": [
+        "6149498167ea4d32a65ed10fea8f7f1f",
+        "b6e616473ad448a485337d58c8b79d2d",
+        "1b1bb45846bb4427b16908b2ec5f2c56",
+        "6c248ba691b14de4b8f4a274d62de198",
+        "1e46a2ff29d9408cbede8d580543b7a2",
+        "c037080244194ae9bc5a1592331bcba1"
+      ]
+    }
+  ],
+  "approved_at": "2026-12-01T23:13:44.622088+00:00"
+}
