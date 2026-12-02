@@ -1,0 +1,4790 @@
+{
+  "source_id": "keka",
+  "run_id": "keka-20261202001459-9726",
+  "raw_catalog": "thoughtfocus_nsk",
+  "raw_schema": "tf_gpt_keka_ns_raw_daily",
+  "target_catalog": "semantic_builder_poc",
+  "target_schema": "keka_silver",
+  "tables": [
+    {
+      "source_table": "keka_currencies_inc",
+      "target_table": "currencies",
+      "comment": "Lookup list of 164 currencies with ISO code and name. Each currency_id and currency_code is unique; one currency name is shared by two entries.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency_id",
+          "source_type": "STRING",
+          "target_column": "currency_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the currency; the row key.",
+          "drop": false,
+          "decision_ids": [
+            "b1ce6e2420744b85967310f331992d13"
+          ]
+        },
+        {
+          "source_column": "currency_code",
+          "source_type": "STRING",
+          "target_column": "currency_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Three-letter currency code (ISO style, e.g. USD); unique.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency_name",
+          "source_type": "STRING",
+          "target_column": "currency_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Currency name. One name appears for two different currency entries (163 distinct names for 164 rows); these are kept, not merged.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "currency_id"
+      ],
+      "decision_ids": [
+        "b1ce6e2420744b85967310f331992d13"
+      ]
+    },
+    {
+      "source_table": "keka_departments_inc",
+      "target_table": "departments",
+      "comment": "Lookup list of 38 departments with parent department and department head. Rows that share the same details (for example the description 'Common') are different departments and are all kept.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_id",
+          "source_type": "STRING",
+          "target_column": "dept_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the department; the row key. Only 2,768 of 4,875 employees have a department_id that matches it.",
+          "drop": false,
+          "decision_ids": [
+            "b1ce6e2420744b85967310f331992d13"
+          ]
+        },
+        {
+          "source_column": "parent_id",
+          "source_type": "STRING",
+          "target_column": "parent_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "dept_id of the parent department; empty for 22 top-level departments. One value ('3441') is not a GUID.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_name",
+          "source_type": "STRING",
+          "target_column": "dept_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Department name; unique.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "description",
+          "source_type": "STRING",
+          "target_column": "description",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text description, mostly 'Common' (often with trailing line breaks) or a business area such as 'Capital Markets'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_archived",
+          "source_type": "BOOLEAN",
+          "target_column": "is_archived",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Whether the department is archived; false for all 38 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_head_id",
+          "source_type": "STRING",
+          "target_column": "dept_head_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the department head (an employee emp_id); empty for 15 departments.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_head_first_name",
+          "source_type": "STRING",
+          "target_column": "dept_head_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First name of the department head; empty for 15 departments.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_head_last_name",
+          "source_type": "STRING",
+          "target_column": "dept_head_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last name of the department head; empty for 15 departments.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dept_head_email",
+          "source_type": "STRING",
+          "target_column": "dept_head_email",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Email address of the department head; empty for 15 departments.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "dept_id"
+      ],
+      "decision_ids": [
+        "b1ce6e2420744b85967310f331992d13"
+      ]
+    },
+    {
+      "source_table": "keka_employees_inc",
+      "target_table": "employees",
+      "comment": "One row per employee or contractor (4,875 rows) with organisation, manager, employment and exit details; the main table for headcount and attrition. Many personal-detail columns (phones, addresses, emergency contact, birth date) hold dummy placeholder values and carry no information; 6 rows have most attributes null and 76 rows have a further group of attributes null.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key and not used by other tables.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_id",
+          "source_type": "STRING",
+          "target_column": "emp_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique employee identifier (GUID) from Keka. Joins to emp_id in leave requests and skills.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_code",
+          "source_type": "STRING",
+          "target_column": "emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique employee code (6-digit number) kept as text. Joins to emp_code in leave requests and skills, and is the target of rm_emp_code and pmo_emp_code.",
+          "drop": false,
+          "decision_ids": [
+            "35d8b61eb0f249988ff0456024a24cc6"
+          ]
+        },
+        {
+          "source_column": "first_name",
+          "source_type": "STRING",
+          "target_column": "first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee first name.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "middle_name",
+          "source_type": "STRING",
+          "target_column": "middle_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee middle name; empty for about 3,000 employees and null for 33.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_name",
+          "source_type": "STRING",
+          "target_column": "last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee last name.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "display_name",
+          "source_type": "STRING",
+          "target_column": "display_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Full name shown in Keka. Not unique (4,792 distinct values across 4,875 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "email_address",
+          "source_type": "STRING",
+          "target_column": "email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Work email address. Nearly unique (4,870 distinct values for 4,875 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "job_title_id",
+          "source_type": "STRING",
+          "target_column": "job_title_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Job title id, left out because 70 employees have an id that is missing from the job titles list; job_title (text) is used instead.",
+          "drop": true,
+          "decision_ids": [
+            "a4d341f9e07e408a866fae174b8386da"
+          ]
+        },
+        {
+          "source_column": "job_title",
+          "source_type": "STRING",
+          "target_column": "job_title",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Job title as text, used in place of job_title_id. Caveat: for the 70 employees whose id is not in the titles list, 46 match keka_titles_inc.title_name by name but 24 do not (for example SAP Engineer, CFO, Legal Advisor), so a join on name is not complete.",
+          "drop": false,
+          "decision_ids": [
+            "a4d341f9e07e408a866fae174b8386da"
+          ]
+        },
+        {
+          "source_column": "rm_id",
+          "source_type": "STRING",
+          "target_column": "rm_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the reporting manager. Not reliable as a link: 54 of the 4,508 employees with a manager have an rm_id that matches no emp_id in this table, while rm_emp_code matches for all of them. Use rm_emp_code (the manager's employee code) to find the manager. Null for 6 rows and empty for 361 employees without a manager.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "rm_emp_code",
+          "source_type": "STRING",
+          "target_column": "rm_emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              ""
+            ],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code of the reporting manager, kept as text; blank becomes null (361 employees without a manager). Joins to emp_code in this same employees table (0 orphans), not to the skills table.",
+          "drop": false,
+          "decision_ids": [
+            "7f85aa28ed6640e39235650ffa7a36e9",
+            "35d8b61eb0f249988ff0456024a24cc6"
+          ]
+        },
+        {
+          "source_column": "rm_first_name",
+          "source_type": "STRING",
+          "target_column": "rm_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First name of the reporting manager; empty for employees without a manager.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "rm_last_name",
+          "source_type": "STRING",
+          "target_column": "rm_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last name of the reporting manager; empty for employees without a manager and null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "rm_email_address",
+          "source_type": "STRING",
+          "target_column": "rm_email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Email address of the reporting manager; empty for employees without a manager and null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "gender_code",
+          "source_type": "BOOLEAN",
+          "target_column": "gender_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Gender code; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "gender",
+          "source_type": "STRING",
+          "target_column": "gender",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Gender text; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "hire_date",
+          "source_type": "DATE",
+          "target_column": "hire_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the employee joined the company, from 2004-01-01 to 2026-11-30. No hire dates are in the future relative to the run date (2026-12-02).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emergency_relation_person",
+          "source_type": "STRING",
+          "target_column": "emergency_relation_person",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Emergency contact name. Placeholder 'XYZ' on all rows; no real information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emergency_phone_number",
+          "source_type": "STRING",
+          "target_column": "emergency_phone_number",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Emergency contact phone kept as text. Placeholder 9999999999 on all rows; no real information.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "emergency_address",
+          "source_type": "STRING",
+          "target_column": "emergency_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Emergency contact address. Placeholder 'Emergency Address' on all rows; no real information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "prior_experience",
+          "source_type": "STRING",
+          "target_column": "prior_experience",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "DOUBLE",
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Years of work experience before joining the company, stored as a number; empty text becomes null (about 3,100 rows are empty and 76 are null).",
+          "drop": false,
+          "decision_ids": [
+            "de6b5f7ace9e41ed90234533262cf820"
+          ]
+        },
+        {
+          "source_column": "tf_experience",
+          "source_type": "STRING",
+          "target_column": "tf_experience",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "cast",
+            "to_type": "DOUBLE",
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Years of experience at the company (tenure), stored as a number; empty text becomes null (about 3,250 rows are empty and 76 are null).",
+          "drop": false,
+          "decision_ids": [
+            "de6b5f7ace9e41ed90234533262cf820"
+          ]
+        },
+        {
+          "source_column": "total_experience",
+          "source_type": "STRING",
+          "target_column": "total_experience",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Prior plus company experience in years, held as text with many decimals; empty for about 3,250 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "tenure_category",
+          "source_type": "STRING",
+          "target_column": "tenure_category",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Tenure band such as '< 6 months' or '> 10 years'. Empty for about 3,250 rows and null for 76; some labels are misspelled ('1 to 2 yeras', '2 to 3 yeras').",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "total_experience_in_days",
+          "source_type": "INT",
+          "target_column": "total_experience_in_days",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Total experience in days (2 to 11,431); null for 76 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "professional_summary",
+          "source_type": "STRING",
+          "target_column": "professional_summary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Professional summary text; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "primary_skill",
+          "source_type": "STRING",
+          "target_column": "primary_skill",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Primary skill text; empty on every row, left out (skills are in the skills table).",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "secondary_skill",
+          "source_type": "STRING",
+          "target_column": "secondary_skill",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Secondary skill text; empty on every row, left out (skills are in the skills table).",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "hrbp_emp_code",
+          "source_type": "STRING",
+          "target_column": "hrbp_emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code of the HR business partner. Mostly empty (4,632 rows), null for 76, and 8 rows say 'Not Available'. Do not join it to the skills table.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "hrbp_name",
+          "source_type": "STRING",
+          "target_column": "hrbp_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the HR business partner. Contains 'Not Available' (1,306 rows) and empty text (935 rows) as placeholders, and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "pmo_emp_code",
+          "source_type": "STRING",
+          "target_column": "pmo_emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "placeholder_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [
+              "",
+              "NA"
+            ],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code of the project management office (PMO) contact; blank and 'NA' become null. Mostly empty in the source (4,683 rows) and null for 76. Joins to emp_code in this same employees table, not to the skills table.",
+          "drop": false,
+          "decision_ids": [
+            "7f85aa28ed6640e39235650ffa7a36e9"
+          ]
+        },
+        {
+          "source_column": "pmo_name",
+          "source_type": "STRING",
+          "target_column": "pmo_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the PMO contact. Contains placeholders 'Not Available' (1,653 rows), 'NA' (306) and empty text (935); null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer",
+          "source_type": "STRING",
+          "target_column": "customer",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer (client) the employee works for; empty for 782 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vendor",
+          "source_type": "STRING",
+          "target_column": "vendor",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Vendor the employee is engaged through (contract staff); empty for 828 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "band_info_id",
+          "source_type": "STRING",
+          "target_column": "band_info_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the employee band; empty for 3,093 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "band_info",
+          "source_type": "STRING",
+          "target_column": "band_info",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee band (grade level) name; empty for 3,093 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "career_stream_code",
+          "source_type": "STRING",
+          "target_column": "career_stream_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Short career stream code, left out; the career stream name is used instead.",
+          "drop": true,
+          "decision_ids": [
+            "1b8e313d797242a7a771933cb228645d"
+          ]
+        },
+        {
+          "source_column": "career_stream_id",
+          "source_type": "STRING",
+          "target_column": "career_stream_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the career stream; empty for 3,562 rows and null for 6. More distinct ids (181) than names (168).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "career_stream",
+          "source_type": "STRING",
+          "target_column": "career_stream",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Career stream name; used to identify the career stream instead of the short code. Empty for 3,562 employees.",
+          "drop": false,
+          "decision_ids": [
+            "1b8e313d797242a7a771933cb228645d"
+          ]
+        },
+        {
+          "source_column": "business_unit_id",
+          "source_type": "STRING",
+          "target_column": "business_unit_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the business unit (6 distinct ids for 5 names).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "business_unit",
+          "source_type": "STRING",
+          "target_column": "business_unit",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Business unit name such as 'Delivery - IDO', 'Delivery - Tech', 'SG&A' or 'Common'. The value '.' is used for 236 employees and is a placeholder.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department_id",
+          "source_type": "STRING",
+          "target_column": "department_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the employee's department group. Does not reliably join to keka_departments_inc.dept_id: only 2,768 of 4,875 rows match, 2,101 (43%) do not (for example Hopkins, FS Payments, Manufacturing) and 6 are null. Use department text and treat the id with care.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "department",
+          "source_type": "STRING",
+          "target_column": "department",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Department name as text. It also does not reliably match keka_departments_inc.dept_name (1,937 rows have no match), so it is not a dependable join key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_department_id",
+          "source_type": "STRING",
+          "target_column": "sub_department_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub department id; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "sub_department",
+          "source_type": "STRING",
+          "target_column": "sub_department",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub department name; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "location_id",
+          "source_type": "STRING",
+          "target_column": "location_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the employee's work location. Matches keka_locations_inc.location_id for 4,868 of 4,875 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "location",
+          "source_type": "STRING",
+          "target_column": "location",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Work location name (30 distinct values).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal_id",
+          "source_type": "STRING",
+          "target_column": "horizontal_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the horizontal (practice area); empty for 26 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal",
+          "source_type": "STRING",
+          "target_column": "horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Horizontal (practice area) name such as 'Technology' or 'Intelligent Domain Operations'; empty for 26 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "cost_center",
+          "source_type": "STRING",
+          "target_column": "cost_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center name; empty for 3,198 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "pay_group",
+          "source_type": "STRING",
+          "target_column": "pay_group",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Pay group (payroll entity name); empty for 76 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_team",
+          "source_type": "STRING",
+          "target_column": "project_team",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project team name; empty for 3,785 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "client_team",
+          "source_type": "STRING",
+          "target_column": "client_team",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Client team; empty on every row (null for 76), no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "legal_entity_id",
+          "source_type": "STRING",
+          "target_column": "legal_entity_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the legal entity employing the person; null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "legal_entity",
+          "source_type": "STRING",
+          "target_column": "legal_entity",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Legal entity name. Same entity appears with spelling variants and trailing spaces (10 distinct names for 7 ids).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_plan_id",
+          "source_type": "STRING",
+          "target_column": "leave_plan_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the leave plan; empty for 28 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_plan",
+          "source_type": "STRING",
+          "target_column": "leave_plan",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Leave plan name; empty for 28 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "holiday_calendar_id",
+          "source_type": "STRING",
+          "target_column": "holiday_calendar_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "unmatched_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": "keka_holiday_calendar_inc",
+            "parent_column": "holiday_calendar_id"
+          },
+          "comment": "Keka GUID of the holiday calendar; joins to keka_holiday_calendar_inc. Ids that are blank (3), already null (6) or not in the calendar list (70) become null, so 79 employees have no known calendar and join to the Unknown member.",
+          "drop": false,
+          "decision_ids": [
+            "bb02b781bf4d40dba4ea1e011e8c8329"
+          ]
+        },
+        {
+          "source_column": "holiday_calendar",
+          "source_type": "STRING",
+          "target_column": "holiday_calendar",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Holiday calendar name; empty on every row (null for 6), so it carries no information. Use the name from the holiday calendar table via holiday_calendar_id.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "pay_grade_id",
+          "source_type": "STRING",
+          "target_column": "pay_grade_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the pay grade; empty for 3,072 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "pay_grade",
+          "source_type": "STRING",
+          "target_column": "pay_grade",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Pay grade name; empty for 3,072 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "shift_policy_id",
+          "source_type": "STRING",
+          "target_column": "shift_policy_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the shift policy; null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "shift_policy",
+          "source_type": "STRING",
+          "target_column": "shift_policy",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Shift policy name; null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "weekly_off_policy_id",
+          "source_type": "STRING",
+          "target_column": "weekly_off_policy_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the weekly off policy (days off per week); null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "weekly_off_policy",
+          "source_type": "STRING",
+          "target_column": "weekly_off_policy",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Weekly off policy name, for example 'Standard Weekly Off Policy' (4,437 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "capture_id",
+          "source_type": "STRING",
+          "target_column": "capture_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the attendance capture scheme; empty for 91 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "capture_scheme",
+          "source_type": "STRING",
+          "target_column": "capture_scheme",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Attendance capture scheme such as 'Biometric Capture - Office' or 'Work From Home'; empty for 91 rows. Some names differ only by a trailing space.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "expense_policy_id",
+          "source_type": "STRING",
+          "target_column": "expense_policy_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the expense policy; empty for 3,977 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "expense_policy",
+          "source_type": "STRING",
+          "target_column": "expense_policy",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Expense policy name; empty for 3,977 rows and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "overtime_policy_id",
+          "source_type": "STRING",
+          "target_column": "overtime_policy_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Overtime policy id; empty on every row (null for 6), no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "overtime_policy",
+          "source_type": "STRING",
+          "target_column": "overtime_policy",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Overtime policy name; empty on every row (null for 6), no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "l2manager_id",
+          "source_type": "STRING",
+          "target_column": "l2manager_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the second-level manager (manager's manager); empty for 389 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "l2manager_first_name",
+          "source_type": "STRING",
+          "target_column": "l2manager_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First name of the second-level manager; empty for 389 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "l2manager_last_name",
+          "source_type": "STRING",
+          "target_column": "l2manager_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last name of the second-level manager; empty for 389 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "l2manager_email_address",
+          "source_type": "STRING",
+          "target_column": "l2manager_email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Email address of the second-level manager; empty for 389 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dotted_line_manager_id",
+          "source_type": "STRING",
+          "target_column": "dotted_line_manager_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the dotted-line (secondary) manager; empty for 4,761 rows, so only about 38 employees have one.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dotted_line_manager_first_name",
+          "source_type": "STRING",
+          "target_column": "dotted_line_manager_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First name of the dotted-line manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dotted_line_manager_last_name",
+          "source_type": "STRING",
+          "target_column": "dotted_line_manager_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last name of the dotted-line manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "dotted_line_manager_email",
+          "source_type": "STRING",
+          "target_column": "dotted_line_manager_email",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Email address of the dotted-line manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "indirect_manager_id",
+          "source_type": "STRING",
+          "target_column": "indirect_manager_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the indirect manager; mostly empty (4,761 rows) and in the data identical to the dotted-line manager.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "indirect_manager_first_name",
+          "source_type": "STRING",
+          "target_column": "indirect_manager_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First name of the indirect manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "indirect_manager_last_name",
+          "source_type": "STRING",
+          "target_column": "indirect_manager_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last name of the indirect manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "indirect_manager_email_address",
+          "source_type": "STRING",
+          "target_column": "indirect_manager_email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Email address of the indirect manager; mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "contingent_type_id",
+          "source_type": "STRING",
+          "target_column": "contingent_type_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka GUID of the contingent worker type; empty for 4,556 rows (not contingent) and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "contingent_type",
+          "source_type": "STRING",
+          "target_column": "contingent_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Contingent worker type such as Contract, Vendor - Contract, Consultant or Intern; empty for employees who are not contingent.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "time_type_code",
+          "source_type": "BOOLEAN",
+          "target_column": "time_type_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for employment time type, left out; the text label time_type is used.",
+          "drop": true,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "time_type",
+          "source_type": "STRING",
+          "target_column": "time_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employment time type: Full Time (4,783), Part Time (25) or the text 'None' (67) when not set. Used instead of time_type_code.",
+          "drop": false,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "worker_type_code",
+          "source_type": "BOOLEAN",
+          "target_column": "worker_type_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for worker type, left out; the text label worker_type is used.",
+          "drop": true,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "worker_type",
+          "source_type": "STRING",
+          "target_column": "worker_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Worker type: Permanent (4,450), Contingent (313), Contractor (4), Employee (2) or the text 'None' (106) when not set. Used instead of worker_type_code.",
+          "drop": false,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "is_private",
+          "source_type": "BOOLEAN",
+          "target_column": "is_private",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Whether the profile is private; false on every row (null for 6).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_profile_complete",
+          "source_type": "BOOLEAN",
+          "target_column": "is_profile_complete",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Whether the employee has completed their profile; true for only 215 employees.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "marital_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "marital_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Marital status code; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "marital_status",
+          "source_type": "STRING",
+          "target_column": "marital_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Marital status text; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "marriage_date",
+          "source_type": "DATE",
+          "target_column": "marriage_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Marriage date. Placeholder 1901-01-01 on every row; no real information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "date_of_birth",
+          "source_type": "DATE",
+          "target_column": "date_of_birth",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date of birth. Placeholder 1901-01-01 on every row; do not use for age.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resignation_submitted_date",
+          "source_type": "DATE",
+          "target_column": "resignation_submitted_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the employee submitted a resignation (2026-01-19 to 2026-11-24); null for 2,491 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "exit_date",
+          "source_type": "DATE",
+          "target_column": "exit_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last working day (2021-01-04 to 2027-01-14); null for 2,427 rows. 24 dates are after the run date (2026-12-02), i.e. planned exits of employees still working.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employment_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "employment_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for employment status, with reversed meaning: false for all 2,453 'Working' rows and true for all 2,416 'Relieved' rows (and the 6 rows with null status). Do not read true as currently working; use employment_status for headcount.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "employment_status",
+          "source_type": "STRING",
+          "target_column": "employment_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employment status text: Working (2,453) or Relieved (2,416); null for 6 rows. The reliable column for headcount and attrition.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "account_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "account_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for account status, left out; the text label account_status is used.",
+          "drop": true,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "account_status",
+          "source_type": "STRING",
+          "target_column": "account_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Keka account status: Registered (2,854), NotRegistered (2,007) or Disabled (8); null for 6 rows. Used instead of account_status_code.",
+          "drop": false,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "invitation_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "invitation_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for whether the employee was invited to Keka (true = Invited); null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "invitation_status",
+          "source_type": "STRING",
+          "target_column": "invitation_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Invitation status text: Invited (3,176) or NotInvited (1,693); null for 6 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "exit_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "exit_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for exit status, left out; the text label exit_status is used.",
+          "drop": true,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "exit_status",
+          "source_type": "STRING",
+          "target_column": "exit_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Exit process status: None (2,487, no exit), Completed (2,346) or Initiated (36); null for 6 rows. Used instead of exit_status_code.",
+          "drop": false,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "exit_type_code",
+          "source_type": "BOOLEAN",
+          "target_column": "exit_type_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no code for exit type, left out; the text label exit_type is used.",
+          "drop": true,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "exit_type",
+          "source_type": "STRING",
+          "target_column": "exit_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Type of exit: Employee Resignation (1,407), Company Action (977) or the text 'None' (2,485) for no exit; null for 6 rows. Used instead of exit_type_code.",
+          "drop": false,
+          "decision_ids": [
+            "3729f974db264815a359602c96b20234"
+          ]
+        },
+        {
+          "source_column": "exit_reason",
+          "source_type": "STRING",
+          "target_column": "exit_reason",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Reason for leaving as text (73 distinct values); empty for 2,415 employees who have not left and null for 6.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "personal_email_address",
+          "source_type": "STRING",
+          "target_column": "personal_email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Personal email. Placeholder 'abcde@yopmail.com' on all rows; no real information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_phone",
+          "source_type": "STRING",
+          "target_column": "work_phone",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Work phone kept as text. Placeholder 66666666 on all rows; no real information.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "home_phone",
+          "source_type": "STRING",
+          "target_column": "home_phone",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Home phone kept as text. Placeholder 8888888888 on all rows; no real information.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "mobile_phone",
+          "source_type": "STRING",
+          "target_column": "mobile_phone",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Mobile phone kept as text. Placeholder 9555555555 on all rows; no real information.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "blood_group_code",
+          "source_type": "BOOLEAN",
+          "target_column": "blood_group_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Blood group code; true on every row, no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "blood_group",
+          "source_type": "STRING",
+          "target_column": "blood_group",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Blood group. Placeholder 'A Positive' on all rows; no real information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "nationality",
+          "source_type": "STRING",
+          "target_column": "nationality",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Two-letter nationality or country code (IN, RP, DR, CA, CU); empty for 2,078 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "attendance_number",
+          "source_type": "STRING",
+          "target_column": "attendance_number",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Attendance system number (biometric id); empty for 1,908 rows and null for 76.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "probation_end_date",
+          "source_type": "DATE",
+          "target_column": "probation_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the probation period ends (2004-01-08 to 2027-05-29); null for 86 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "current_address_line1",
+          "source_type": "STRING",
+          "target_column": "current_address_line1",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address line 1. Placeholder 'Address1' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "current_address_line2",
+          "source_type": "STRING",
+          "target_column": "current_address_line2",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address line 2. Placeholder 'Address2' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "current_address_city",
+          "source_type": "STRING",
+          "target_column": "current_address_city",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address city. Placeholder 'Address City' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "current_address_state",
+          "source_type": "STRING",
+          "target_column": "current_address_state",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address state. Placeholder 'Address State' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "current_address_pincode",
+          "source_type": "STRING",
+          "target_column": "current_address_pincode",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address postal code kept as text. Placeholder 777777 on all rows.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "current_address_country",
+          "source_type": "STRING",
+          "target_column": "current_address_country",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current address country. Placeholder 'Address Country' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "permanent_address_line1",
+          "source_type": "STRING",
+          "target_column": "permanent_address_line1",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address line 1. Placeholder 'Permanent Address1' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "permanent_address_line2",
+          "source_type": "STRING",
+          "target_column": "permanent_address_line2",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address line 2. Placeholder 'Permanent Address2' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "permanent_address_city",
+          "source_type": "STRING",
+          "target_column": "permanent_address_city",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address city. Placeholder 'Permanent City' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "permanent_address_state",
+          "source_type": "STRING",
+          "target_column": "permanent_address_state",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address state. Placeholder 'Permanent State' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "permanent_address_pincode",
+          "source_type": "STRING",
+          "target_column": "permanent_address_pincode",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address postal code kept as text. Placeholder 666666 on all rows.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "permanent_address_country",
+          "source_type": "STRING",
+          "target_column": "permanent_address_country",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Permanent address country. Placeholder 'Permanent country' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_id",
+          "source_type": "STRING",
+          "target_column": "relation_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family relation id; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "relation_type",
+          "source_type": "INT",
+          "target_column": "relation_type",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family relation type code; value 2 on every row, no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_gender",
+          "source_type": "INT",
+          "target_column": "relation_gender",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member gender code; value 1 on every row, no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_first_name",
+          "source_type": "STRING",
+          "target_column": "relation_first_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member first name. Placeholder 'First Name' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_last_name",
+          "source_type": "STRING",
+          "target_column": "relation_last_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member last name. Placeholder 'Last Name' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_display_name",
+          "source_type": "STRING",
+          "target_column": "relation_display_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member display name. Placeholder 'Display Name' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_email",
+          "source_type": "STRING",
+          "target_column": "relation_email",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member email. Placeholder 'relation_email@yopmail.com' on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_dob",
+          "source_type": "DATE",
+          "target_column": "relation_dob",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member date of birth. Placeholder 1901-01-01 on all rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "relation_profession",
+          "source_type": "STRING",
+          "target_column": "relation_profession",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member profession; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "relation_mobile",
+          "source_type": "STRING",
+          "target_column": "relation_mobile",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Family member mobile kept as text. Placeholder 8888888888 on all rows.",
+          "drop": false,
+          "decision_ids": [
+            "85d13153468448599e7deec6503e7ccd"
+          ]
+        },
+        {
+          "source_column": "tracking_policy_identifier",
+          "source_type": "STRING",
+          "target_column": "tracking_policy_identifier",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Time tracking policy id; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "tracking_policy_title",
+          "source_type": "STRING",
+          "target_column": "tracking_policy_title",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Time tracking policy title; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "image_file_name",
+          "source_type": "STRING",
+          "target_column": "image_file_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Profile photo file name; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "image_thumbs_small",
+          "source_type": "STRING",
+          "target_column": "image_thumbs_small",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Small profile photo link; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "image_thumbs_medium",
+          "source_type": "STRING",
+          "target_column": "image_thumbs_medium",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Medium profile photo link; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "image_thumbs_big",
+          "source_type": "STRING",
+          "target_column": "image_thumbs_big",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Large profile photo link; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "leave_status",
+          "source_type": "STRING",
+          "target_column": "leave_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current leave status; empty on every row, left out (leave is in the leave requests table).",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "leave_start_date",
+          "source_type": "DATE",
+          "target_column": "leave_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current leave start date; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "leave_end_date",
+          "source_type": "DATE",
+          "target_column": "leave_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Current leave end date; empty on every row, left out.",
+          "drop": true,
+          "decision_ids": [
+            "5269553608064f67864b8bbce7552d47"
+          ]
+        },
+        {
+          "source_column": "alumni_correction",
+          "source_type": "BOOLEAN",
+          "target_column": "alumni_correction",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Flag for alumni record corrections; false on every row, no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "last_modified_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the employee record was last changed in Keka (2025-01-03 to 2026-11-25).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resource_type",
+          "source_type": "STRING",
+          "target_column": "resource_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Whether the resource is offshore (4,631) or onshore (244).",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "emp_id"
+      ],
+      "decision_ids": []
+    },
+    {
+      "source_table": "keka_employees_inc_skill",
+      "target_table": "employee_skills",
+      "comment": "Skill details for 3,864 employees, one row per employee (emp_id). Covers only part of the 4,875 employees, so it is a detail table of employees, not the master employee list.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_id",
+          "source_type": "STRING",
+          "target_column": "emp_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique employee identifier (GUID); the row key. Every value exists in the employees table, but not every employee has a skills row.",
+          "drop": false,
+          "decision_ids": [
+            "4e9efdd80ea94c9db2a7ffe75c59d525",
+            "1ade12d92a15446dbeb857e3bce2cffb"
+          ]
+        },
+        {
+          "source_column": "emp_code",
+          "source_type": "STRING",
+          "target_column": "emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code kept as text; matches emp_code in the employees table.",
+          "drop": false,
+          "decision_ids": [
+            "35d8b61eb0f249988ff0456024a24cc6"
+          ]
+        },
+        {
+          "source_column": "skill_category_primary",
+          "source_type": "STRING",
+          "target_column": "skill_category_primary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Category of the employee's primary skill; empty for 39 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "skill_category_secondary",
+          "source_type": "STRING",
+          "target_column": "skill_category_secondary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Category of the employee's secondary skill; empty for 39 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "skill_area_primary",
+          "source_type": "STRING",
+          "target_column": "skill_area_primary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Area or technology of the primary skill; empty for 39 rows. Free text, up to about 230 characters.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "skill_area_secondary",
+          "source_type": "STRING",
+          "target_column": "skill_area_secondary",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Area or technology of the secondary skill; empty for 39 rows. Free text.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "other_skills",
+          "source_type": "STRING",
+          "target_column": "other_skills",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text list of other skills; empty for 39 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_run_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "api_run_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the data was pulled from the Keka API (2026-11-25, within a few minutes).",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "emp_id"
+      ],
+      "decision_ids": [
+        "4e9efdd80ea94c9db2a7ffe75c59d525",
+        "1ade12d92a15446dbeb857e3bce2cffb"
+      ]
+    },
+    {
+      "source_table": "keka_exitreasons_inc",
+      "target_table": "exit_reasons",
+      "comment": "Lookup list of 87 reasons for leaving, split into exit reasons (resignations) and termination reasons. Names repeat across the two types (77 distinct names), so use the id as key.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "exit_reason_type",
+          "source_type": "STRING",
+          "target_column": "exit_reason_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Kind of reason: exitReason (60 rows, employee leaves) or terminationReason (27 rows, company ends employment).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "exitreason_id",
+          "source_type": "STRING",
+          "target_column": "exit_reason_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the exit reason; the row key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "exitreason_name",
+          "source_type": "STRING",
+          "target_column": "exit_reason_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Reason text. Some names occur more than once (77 distinct for 87 rows). Employees carry the reason as text in exit_reason.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "exit_reason_id"
+      ],
+      "decision_ids": []
+    },
+    {
+      "source_table": "keka_group_types_inc",
+      "target_table": "group_types",
+      "comment": "Lookup list of 10 group types (Business Unit, Department, Location, Pay Group and similar) used to classify groups. Two types share a numeric id of 0 but are different types and both are kept.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_type_id",
+          "source_type": "INT",
+          "target_column": "group_type_number",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Small numeric type id (0 to 9). Not unique: the value 0 is used twice, so do not use it as a key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_type_code",
+          "source_type": "STRING",
+          "target_column": "group_type_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the group type; the row key. Groups refer to it.",
+          "drop": false,
+          "decision_ids": [
+            "b1ce6e2420744b85967310f331992d13"
+          ]
+        },
+        {
+          "source_column": "group_type_name",
+          "source_type": "STRING",
+          "target_column": "group_type_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the group type, for example Business Unit, Career Stream, Cost Center, Department, Horizontal, Legal Entity, Location, Pay Group, Project Team or Client Team.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "group_type_code"
+      ],
+      "decision_ids": [
+        "b1ce6e2420744b85967310f331992d13"
+      ]
+    },
+    {
+      "source_table": "keka_groups_inc",
+      "target_table": "groups",
+      "comment": "List of 734 organisational groups (departments, locations, project teams and others) each assigned to a group type. Some groups repeat the same type, name, code and description; all rows are kept and repeats are flagged.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_id",
+          "source_type": "STRING",
+          "target_column": "group_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the group; the row key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_type_id",
+          "source_type": "STRING",
+          "target_column": "group_type_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Group type of this group; holds the GUID that is group_type_code in the group types table (named group_type_id in the source). 497 of 734 rows are of one type.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_name",
+          "source_type": "STRING",
+          "target_column": "group_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Group name; 697 distinct values for 734 rows, so some names repeat.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_code",
+          "source_type": "STRING",
+          "target_column": "group_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Short group code; empty for 591 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "group_description",
+          "source_type": "STRING",
+          "target_column": "group_description",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Group description; empty for 672 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": null,
+          "source_type": null,
+          "target_column": "is_repeated_group",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "duplicate_flag",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [
+              "group_type_id",
+              "group_name",
+              "group_code",
+              "group_description"
+            ],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "True when another row has the same group type, name, code and description (27 rows in the profile share details with another row). Added to flag repeats without removing them.",
+          "drop": false,
+          "decision_ids": [
+            "cd95bfa9e96c4635a6553557c6081af5"
+          ]
+        }
+      ],
+      "business_key": [
+        "group_id"
+      ],
+      "decision_ids": [
+        "cd95bfa9e96c4635a6553557c6081af5"
+      ]
+    },
+    {
+      "source_table": "keka_holiday_calendar_dates_inc",
+      "target_table": "holiday_calendar_dates",
+      "comment": "One row per holiday in a holiday calendar (320 rows, dates 2024-01-26 to 2026-12-31) across 34 calendars.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "holiday_calendar_id",
+          "source_type": "STRING",
+          "target_column": "holiday_calendar_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Holiday calendar this date belongs to; every value exists in the holiday calendars table.",
+          "drop": false,
+          "decision_ids": [
+            "e401a3e5156a49e287c6bd3e9c2ae1bb"
+          ]
+        },
+        {
+          "source_column": "holiday_date_id",
+          "source_type": "STRING",
+          "target_column": "holiday_date_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the holiday entry; the row key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "holiday_name",
+          "source_type": "STRING",
+          "target_column": "holiday_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the holiday (125 distinct names).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "holiday_date",
+          "source_type": "DATE",
+          "target_column": "holiday_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Calendar date of the holiday.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_rh",
+          "source_type": "BOOLEAN",
+          "target_column": "is_rh",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "True for a restricted (optional) holiday that employees may choose to take; true for only 12 rows.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "holiday_date_id"
+      ],
+      "decision_ids": []
+    },
+    {
+      "source_table": "keka_holiday_calendar_inc",
+      "target_table": "holiday_calendars",
+      "comment": "Lookup list of 35 holiday calendars (by country or office) that employees are assigned to.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "source_row_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "holiday_calendar_id",
+          "source_type": "STRING",
+          "target_column": "holiday_calendar_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the holiday calendar; the row key. Employees whose id is not in this list are shown as unknown.",
+          "drop": false,
+          "decision_ids": [
+            "e401a3e5156a49e287c6bd3e9c2ae1bb"
+          ]
+        },
+        {
+          "source_column": "holiday_calendar_name",
+          "source_type": "STRING",
+          "target_column": "holiday_calendar_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Holiday calendar name; unique.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "holiday_calendar_id"
+      ],
+      "decision_ids": []
+    },
+    {
+      "source_table": "keka_leave_request_inc",
+      "target_table": "leave_requests",
+      "comment": "One row per leave request (19,526 rows, leaves from 2025-07-14 to 2026-12-31) with dates, half-day sessions, status and amount. Amounts are in hours when duration_unit = 1 (458 rows) and in days when duration_unit = 2 (19,068 rows); leave_days = leave_count / 8 for hours, else leave_count.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_request_id",
+          "source_type": "STRING",
+          "target_column": "leave_request_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the leave request; the row key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_id",
+          "source_type": "STRING",
+          "target_column": "emp_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee (GUID) who requested the leave; joins to emp_id in the employees table (all rows match), not to the skills table.",
+          "drop": false,
+          "decision_ids": [
+            "e401a3e5156a49e287c6bd3e9c2ae1bb",
+            "1ade12d92a15446dbeb857e3bce2cffb"
+          ]
+        },
+        {
+          "source_column": "emp_code",
+          "source_type": "STRING",
+          "target_column": "emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code of the requester, kept as text; joins to emp_code in the employees table (all rows match). 2,331 distinct employees.",
+          "drop": false,
+          "decision_ids": [
+            "35d8b61eb0f249988ff0456024a24cc6",
+            "e401a3e5156a49e287c6bd3e9c2ae1bb",
+            "1ade12d92a15446dbeb857e3bce2cffb"
+          ]
+        },
+        {
+          "source_column": "from_date",
+          "source_type": "DATE",
+          "target_column": "from_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "First day of the leave (2025-07-14 to 2026-12-31).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "to_date",
+          "source_type": "DATE",
+          "target_column": "to_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Last day of the leave (2026-01-02 to 2027-05-30).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "from_session",
+          "source_type": "DOUBLE",
+          "target_column": "from_session",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Code for the part of the first day: 0 = first half (17,797 rows), 1 = second half (1,657), 2 = no session type (72 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "from_session_type",
+          "source_type": "STRING",
+          "target_column": "from_session_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Text for the part of the first day: FirstHalf, SecondHalf, or empty (72 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "to_session",
+          "source_type": "DOUBLE",
+          "target_column": "to_session",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Code for the part of the last day: 1 = second half (18,604 rows), 0 = first half (850), 2 = no session type (72 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "to_session_type",
+          "source_type": "STRING",
+          "target_column": "to_session_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Text for the part of the last day: SecondHalf, FirstHalf, or empty (72 rows).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_requested_on",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "leave_requested_on",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the leave was requested (2026-01-16 to 2026-11-18).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_notes",
+          "source_type": "STRING",
+          "target_column": "leave_notes",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text note written by the employee; empty for 35 rows. Contains personal free text.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_request_status_code",
+          "source_type": "BOOLEAN",
+          "target_column": "leave_request_status_code",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Yes/no status code, left out; true for 18,450 rows although only 17,779 are Approved, so use leave_request_status.",
+          "drop": true,
+          "decision_ids": [
+            "84a5d55c7b554e15889a8723db98adb6"
+          ]
+        },
+        {
+          "source_column": "leave_request_status",
+          "source_type": "STRING",
+          "target_column": "leave_request_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Status text: Approved (17,779), Pending (1,076), Cancelled (368), Rejected (286) or InApprovalProcess (17). Use this to identify approved leave.",
+          "drop": false,
+          "decision_ids": [
+            "84a5d55c7b554e15889a8723db98adb6"
+          ]
+        },
+        {
+          "source_column": "leave_reason",
+          "source_type": "STRING",
+          "target_column": "leave_reason",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Reason text; empty for 19,519 rows and 'Miscarriage Leave' for 7.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "cancel_reject_reason",
+          "source_type": "STRING",
+          "target_column": "cancel_reject_reason",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text reason when a request was cancelled or rejected; empty for 18,971 rows.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_type_identifier",
+          "source_type": "STRING",
+          "target_column": "leave_type_identifier",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Identifier of the leave type (21 distinct values).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_type_name",
+          "source_type": "STRING",
+          "target_column": "leave_type_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Leave type name (21 distinct values).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_count",
+          "source_type": "FLOAT",
+          "target_column": "leave_count",
+          "target_type": "FLOAT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Amount of leave requested, kept as supplied; the unit depends on duration_unit (hours when 1, days when 2). Values range 0.5 to 1,016; same as duration on every row. Convert with leave_days = leave_count / 8 for hours, else leave_count.",
+          "drop": false,
+          "decision_ids": [
+            "149849e9d64644c4bbe5eb3328b734ae"
+          ]
+        },
+        {
+          "source_column": "duration_unit",
+          "source_type": "INT",
+          "target_column": "duration_unit",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unit of leave_count and duration: 1 = hours (458 rows), 2 = days (19,068 rows). Needed to compare leave amounts.",
+          "drop": false,
+          "decision_ids": [
+            "149849e9d64644c4bbe5eb3328b734ae"
+          ]
+        },
+        {
+          "source_column": "duration",
+          "source_type": "FLOAT",
+          "target_column": "duration",
+          "target_type": "FLOAT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Duration of the leave in the unit given by duration_unit; kept as supplied and equal to leave_count on every row.",
+          "drop": false,
+          "decision_ids": [
+            "149849e9d64644c4bbe5eb3328b734ae"
+          ]
+        },
+        {
+          "source_column": "duration_string",
+          "source_type": "STRING",
+          "target_column": "duration_string",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Duration as display text, for example '0.5 day', '9 days' or '88 hours'.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_action_taken_on",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "last_action_taken_on",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the last action (approval, rejection, cancellation) was taken on the request (2026-01-20 to 2026-11-18).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_run_date",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "api_run_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the data was pulled from the Keka API (2026-07-20 to 2026-11-18).",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "leave_request_id"
+      ],
+      "decision_ids": [
+        "149849e9d64644c4bbe5eb3328b734ae",
+        "84a5d55c7b554e15889a8723db98adb6"
+      ]
+    },
+    {
+      "source_table": "keka_locations_inc",
+      "target_table": "locations",
+      "comment": "Lookup list of 31 office locations with country, city, state and postal code. Two entries (such as Dallas and Texas) describe the same site and are flagged, not merged.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_location_id",
+          "source_type": "STRING",
+          "target_column": "location_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the location; the row key. Matches location_id in the employees table for 4,868 of 4,875 employees.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_location",
+          "source_type": "STRING",
+          "target_column": "location_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Location name; unique.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_description",
+          "source_type": "STRING",
+          "target_column": "description",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text description of the site (for example 'Phoenix City Hall'); empty for 18 rows and 'NA' for one.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_country_code",
+          "source_type": "STRING",
+          "target_column": "country_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Two-letter country code: US (24), IN (4), CA, DO, RP (one each).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_city",
+          "source_type": "STRING",
+          "target_column": "city",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "City of the location.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_state",
+          "source_type": "STRING",
+          "target_column": "state",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "State or region code; empty for one row.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "keka_zip",
+          "source_type": "STRING",
+          "target_column": "zip_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Postal code kept as text.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sf_location_id",
+          "source_type": "INT",
+          "target_column": "sf_location_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SuccessFactors location id; empty on all 31 rows, left out.",
+          "drop": true,
+          "decision_ids": [
+            "a4905e2687944267a62a78952501b539"
+          ]
+        },
+        {
+          "source_column": "sf_location",
+          "source_type": "STRING",
+          "target_column": "sf_location",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SuccessFactors location name; empty text on all 31 rows, no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "leave_hours",
+          "source_type": "INT",
+          "target_column": "leave_hours",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Leave hours per day; empty on all 31 rows, left out.",
+          "drop": true,
+          "decision_ids": [
+            "a4905e2687944267a62a78952501b539"
+          ]
+        },
+        {
+          "source_column": null,
+          "source_type": null,
+          "target_column": "is_same_site_as_other_location",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "duplicate_flag",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [
+              "keka_description",
+              "keka_country_code",
+              "keka_city",
+              "keka_state",
+              "keka_zip"
+            ],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "True when another row has the same description, country, city, state and postal code, i.e. the same physical site listed under two names (1 pair in the profile). Added to flag these without merging.",
+          "drop": false,
+          "decision_ids": [
+            "799dd510f88d418ab3351c49ff1a4585"
+          ]
+        }
+      ],
+      "business_key": [
+        "location_id"
+      ],
+      "decision_ids": [
+        "799dd510f88d418ab3351c49ff1a4585"
+      ]
+    },
+    {
+      "source_table": "keka_noticeperiods_inc",
+      "target_table": "notice_periods",
+      "comment": "Lookup list of 9 notice period policies (for example default, probation, intern, contract and location-specific policies).",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "notice_period_id",
+          "source_type": "STRING",
+          "target_column": "notice_period_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the notice period policy; the row key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "notice_period_name",
+          "source_type": "STRING",
+          "target_column": "notice_period_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the notice period policy; unique.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "notice_period_id"
+      ],
+      "decision_ids": []
+    },
+    {
+      "source_table": "keka_titles_inc",
+      "target_table": "job_titles",
+      "comment": "Lookup list of 382 job titles. Titles that share the same details are separate entries and all are kept. Not every employee job title is in this list (70 employees have an id that is missing).",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "source_row_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Row number assigned by the export; not a business key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "title_id",
+          "source_type": "STRING",
+          "target_column": "title_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique Keka identifier (GUID) of the job title; the row key.",
+          "drop": false,
+          "decision_ids": [
+            "b1ce6e2420744b85967310f331992d13"
+          ]
+        },
+        {
+          "source_column": "title_name",
+          "source_type": "STRING",
+          "target_column": "title_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Job title name; unique. Employees carry the title as text in job_title.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "title_description",
+          "source_type": "STRING",
+          "target_column": "title_description",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Title description; empty for 377 of 382 rows and wrapped in HTML div tags where filled.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "api_run_date_time",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "api_run_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the data was pulled from the Keka API (2026-11-25, within a few seconds).",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "title_id"
+      ],
+      "decision_ids": [
+        "b1ce6e2420744b85967310f331992d13"
+      ]
+    }
+  ],
+  "approved_at": "2026-12-02T03:27:05.436204+00:00"
+}
