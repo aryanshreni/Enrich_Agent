@@ -1,0 +1,276 @@
+# Held-out answer key for the NetSuite test source. Read ONLY by agents/validation (answer_key
+# checks, informational, never blocking). Never put this content in a stage agent prompt.
+# Source: thoughtfocus_nsk.tf_gpt_keka_ns_raw_daily, as refreshed in notebook
+# "NS Keka Refresh - raw_daily to Genie" (1269613915269388). Every issue below was re-verified with SQL on
+# raw_daily on 2026-12-01 (counts move with the daily load; patterns, not counts, are checked).
+stage1_known_issues:
+  - id: zero_sentinel_keys
+    description: key value 0 means unknown (2026-12-01 timesheet task 158 rows, timesheet project 4, allocation customer 1,437)
+    finding_pattern: "^sentinel:"
+  - id: orphan_task_projects
+    description: task rows point to project ids that do not exist (2026-12-01 13 rows, 5 project ids)
+    finding_pattern: "^orphan:ns_project_tasks\\.ns_project_id->"
+  - id: hhmm_hours_column
+    description: timesheet_hours_new holds HH.MM clock values, not decimal hours (15,422 fractional values, none above .59)
+    finding_pattern: "^clock:ns_timesheet\\.timesheet_hours_new$"
+  - id: duplicate_time_entry_id
+    description: ns_timesheet.record_id is not unique in raw_daily (2026-12-01 1 value appears twice)
+    finding_pattern: "^(dupkey|duprows):ns_timesheet"
+  - id: text_dates
+    description: some dates arrive as text in raw_daily (e.g. get_ns_customers.customer_created_date)
+    finding_pattern: "^date_like:"
+stage2_reference:
+  # the manual silver build (tf_enriched, refreshed from raw_daily): same table names, renamed columns.
+  # column_map: raw_daily column -> tf_enriched column, taken from tf_enriched column order (the refresh
+  # conformed raw_daily by position; _rescued_data skipped, the 9 new project columns appended).
+  catalog: thoughtfocus_nsk
+  schema: tf_enriched
+  table_map:
+    get_ns_customers: get_ns_customers
+    get_ns_employees: get_ns_employees
+    get_ns_projects: get_ns_projects
+    ns_project_tasks: ns_project_tasks
+    ns_resource_allocation_bulk: ns_resource_allocation_bulk
+    ns_timesheet: ns_timesheet
+  column_map:
+    get_ns_customers:
+      id: load_row_id
+      customer_id: customer_id
+      customer_code: customer_code
+      customer_name: customer_name
+      customer_legal_name: customer_legal_name
+      customer_type_id: customer_status_id
+      customer_type: customer_status
+      subsidiary_id: owning_subsidiary_id
+      subsidiary: owning_subsidiary_path
+      subsidiary_no_hierarchy_id: owning_subsidiary_leaf_id
+      subsidiary_no_hierarchy: owning_subsidiary_name
+      vertical_id: customer_vertical_id
+      vertical: customer_vertical
+      currency_id: billing_currency_id
+      currency: billing_currency_code
+      is_inactive: is_customer_inactive
+      customer_created_date: customer_created_ts
+      customer_last_modified_date: customer_last_modified_ts
+      created_datetime: etl_created_at_text
+      last_modified_datetime: etl_modified_at_text
+      api_date: etl_api_extract_at_text
+      master_customer: parent_customer_name
+    get_ns_employees:
+      id: load_row_id
+      ns_employee_id: employee_id
+      emp_code: employee_code
+      first_name: employee_first_name
+      middle_name: employee_middle_name
+      last_name: employee_last_name
+      email_address: employee_work_email
+      hire_date: hire_date
+      release_date: release_date
+      job_title: job_title
+      ns_supervisor_id: supervisor_employee_id
+      ns_supervisor: supervisor_display_name
+      ns_subsidiary_id: employee_subsidiary_id
+      ns_subsidiary: employee_subsidiary_name
+      ns_department_id: employee_department_id
+      ns_department: employee_department
+      ns_location_id: employee_location_id
+      ns_location: employee_location
+      ns_vertical_id: employee_vertical_id
+      ns_vertical: employee_vertical
+      ns_horizontal_id: employee_horizontal_id
+      ns_horizontal: employee_horizontal
+      employment_status_code: employment_status_code
+      employment_status: employment_status
+      is_job_resource: is_project_resource
+      labor_cost: labor_cost_rate
+      is_job_manager: is_project_manager_eligible
+      ns_employee_type_id: employee_type_id
+      ns_employee_type: employee_type
+      contract_start_date: contractor_contract_start_date_text
+      contract_end_date: contractor_contract_end_date_text
+      employee_level: employee_grade
+      employee_skills: employee_skills
+      ns_work_calendar_id: work_calendar_id
+      ns_work_calendar: work_calendar_name
+      is_hybrid_captive: is_hybrid_captive
+      employee_created_date: employee_created_at_text
+      employee_last_modified_date: employee_last_modified_at_text
+      created_datetime: etl_created_at_text
+      last_modified_datetime: etl_modified_at_text
+      is_inactive: is_employee_inactive
+      api_date: etl_api_extract_at_text
+    get_ns_projects:
+      id: load_row_id
+      project_id: project_id
+      project_code: project_code
+      project_name: project_name
+      customer_id: customer_id
+      customer_code: customer_code
+      customer_name: customer_display_name
+      project_start_date: project_start_date
+      project_end_date: project_end_date
+      project_status_id: project_status_id
+      project_status: project_status
+      vertical_id: project_vertical_id
+      vertical: project_vertical
+      horizontal_id: project_horizontal_id
+      horizontal: project_horizontal
+      project_total_value: project_total_contract_value
+      project_total_cost: project_total_cost_amount
+      project_contract_margin: project_contract_margin_amount
+      project_contract_margin_percent: project_contract_margin_pct_text
+      project_contract_req_margin_percent: project_required_margin_pct_text
+      project_created_date: project_created_ts
+      project_last_modified_date: project_last_modified_ts
+      last_modified_datetime1: etl_modified_at_text_2
+      ns_entity_id: ns_entity_id
+      entity_status: entity_status
+      project_expense_type_id: project_expense_type_id
+      project_expense_type: project_expense_type
+      allow_time: is_time_entry_allowed
+      project_partner_id: engagement_partner_employee_id
+      project_partner: engagement_partner_name
+      project_manager_id: project_manager_employee_id
+      project_manager: project_manager_name
+      project_delivery_head_id: delivery_head_employee_id
+      project_delivery_head: delivery_head_name
+      project_vertical_head_id: vertical_head_employee_id
+      project_vertical_head: vertical_head_name
+      subsidiary_id: project_subsidiary_id
+      subsidiary: project_subsidiary_name
+      limit_time_to_assignees: is_time_limited_to_assignees
+      allow_expenses: is_expense_entry_allowed
+      job_billing_type_id: job_billing_type_code
+      job_billing_type: job_billing_type
+      project_billing_type_id: billing_model_id
+      project_billing_type: billing_model
+      time_approval_id: timesheet_approval_rule_id
+      time_approval: timesheet_approval_rule
+      project_type_id: project_category_id
+      project_type: project_category
+      project_percent_complete: project_percent_complete_text
+      project_remaining_time: project_remaining_hours
+      project_actual_time: project_actual_hours_text
+      project_currency_id: project_currency_id
+      project_currency: project_currency_code
+      is_inactive: is_project_inactive
+      created_datetime: etl_created_at_text
+      last_modified_datetime: etl_modified_at_text
+      api_date: etl_api_extract_at_text
+      sub_horizontal_id: project_sub_horizontal_id
+      sub_horizontal: project_sub_horizontal
+      department_id: project_department_id
+      department: project_department
+      comments: project_comments
+      sow_billing_type_id: sow_billing_model_id
+      sow_billing_type: sow_billing_model
+      planned_work: project_planned_work_hours
+      calculated_work: project_calculated_work_hours
+      actual_work: project_actual_work_hours
+      remaining_work: project_remaining_work_hours
+      allocated_work: project_allocated_work_hours
+      total_revenue: project_total_revenue
+      planned_revenue: project_planned_revenue
+      recognized_revenue: project_recognized_revenue
+      is_war_project: is_war_project_flag
+    ns_project_tasks:
+      id: load_row_id
+      task_id: task_id
+      task_name: task_name
+      ns_project_id: project_id
+      status_code: task_status_code
+      status: task_status
+      is_non_billable_task: is_non_billable_task
+      planned_work: task_planned_hours
+      actual_work: task_actual_hours
+      allocated_work: task_allocated_hours
+      remaining_work: task_remaining_hours
+      work_completed_percent: task_percent_complete_text
+      calculated_work: task_estimated_total_hours
+      ra_work_completed_percent: task_alloc_percent_complete_text
+      tf_planned_work: tf_custom_planned_hours
+      constraint_type_code: schedule_constraint_code
+      constraint_type: schedule_constraint
+      task_created_date: task_created_at_text
+      task_last_modified_date: task_last_modified_at_text
+      task_owner_id: task_owner_employee_id
+      start_date: task_start_date
+      end_date: task_end_date
+      is_milestone: is_milestone
+      milestone_amount: milestone_billing_amount
+      generate_milestone_rule: is_milestone_billing_rule
+      finish_date: task_finish_date_text
+      created_datetime: etl_created_at_text
+      modified_datetime: etl_modified_at_text
+      api_date: etl_api_extract_at_text
+    ns_resource_allocation_bulk:
+      id: load_row_id
+      record_id: allocation_record_id
+      allocation_id: allocation_id
+      role_code: project_role_id
+      role: project_role
+      resource1_id: resource1_id
+      ns_resource_id: employee_id
+      ns_project_id: project_id
+      ns_customer_id: customer_id
+      ns_task_id: task_id
+      notes: allocation_notes
+      request_by_resource_id: requested_by_employee_id
+      work_calendar_id: work_calendar_id
+      work_calendar: work_calendar_name
+      allocation_start_date: allocation_start_date
+      allocation_end_date: allocation_end_date
+      allocation_type_id: allocation_type_id
+      allocation_type: allocation_type
+      allocated_hours: allocated_hours
+      allocated_unit_code: allocated_unit_code
+      allocated_unit: allocated_unit
+      unit_rate: unit_rate
+      standard_cost: standard_cost
+      resource_role_id: resource_billing_role_id
+      resource_role: resource_billing_role
+      resource_percent: resource_percent_text
+      wbs_unit_price: wbs_unit_price
+      billing_item_id: revenue_item_id
+      billing_item: revenue_item
+      allocation_last_modified_date: allocation_last_modified_at_text
+      created_datetime: etl_created_at_text
+      modified_datetime: etl_modified_at_text
+      api_date: etl_api_extract_at_text
+    ns_timesheet:
+      id: load_row_id
+      record_id: time_entry_id
+      timesheet_date: work_date
+      ns_employee_id: employee_id
+      ns_project_id: project_id
+      ns_task_id: task_id
+      timesheet_hours: hours_worked_hhmm_text
+      timesheet_hours_new: hours_worked_hh_dot_mm
+      timesheet_item: revenue_item
+      is_billable: is_billable
+      notes: work_description
+      rejection_notes: rejection_reason
+      type_code: time_type_code
+      type: time_type
+      status_code: approval_status_code
+      status: approval_status
+      timesheet_id: weekly_timesheet_id
+      subsidiary: employee_subsidiary_path
+      department_id: employee_department_id
+      department: employee_department
+      location_id: employee_location_id
+      location: employee_location
+      billing_class_id: billing_class_id
+      billing_class: billing_class
+      billing_subsidiary_id: billing_subsidiary_id
+      billing_subsidiary: billing_subsidiary_path
+      vertical_id: vertical_id
+      vertical: vertical
+      mgr_emp_id: approver_employee_id
+      charge_billing: charge_billing
+      timesheet_created_date: time_entry_created_at_text
+      timesheet_modified_date: time_entry_modified_at_text
+      created_datetime: etl_created_at_text
+      modified_datetime: etl_modified_at_text
+      api_date: etl_api_extract_at_text
+      duration_decimal: hours_worked

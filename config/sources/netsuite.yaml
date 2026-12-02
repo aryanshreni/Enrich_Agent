@@ -1,0 +1,23 @@
+# NetSuite test source (Phase 1). Registration input only: what a user would type in the
+# registration form. No modelling hints; the agents must find keys, duplicates and sentinels.
+source_id: netsuite
+raw_location: { catalog: thoughtfocus_nsk, schema: tf_gpt_keka_ns_raw_daily }
+target_location: { catalog: semantic_builder_poc, silver_schema: netsuite_silver, gold_schema: netsuite_gold }
+description: >
+  NetSuite ERP exports for a professional services company: customers, employees, projects,
+  project tasks, resource allocations and timesheets. Used for delivery, utilization and
+  billing reporting.
+domain_label: professional_services
+scope:
+  include_tables: ["get_ns_*", "ns_*"]
+  exclude_tables: []
+seed_questions:
+  - How many hours were logged per project last month?
+  - Which customers have the most active projects?
+  - What share of logged hours is billable, by department?
+glossary:
+  source: none
+reviewers:
+  data_engineer: senthil.raja@thoughtfocus.com
+  data_owner: senthil.raja@thoughtfocus.com
+  analyst: senthil.raja@thoughtfocus.com

@@ -115,6 +115,7 @@ class ReviewCard(BaseModel):
         default_factory=dict, description="Tooltip text for technical terms used in the business view"
     )
     depends_on: list[str] = Field(default_factory=list, description="card_keys that must be decided first")
+    finding_ids: list[str] = Field(default_factory=list, description="Deterministic findings this card resolves")
 
     @field_validator("title")
     @classmethod
@@ -149,6 +150,7 @@ class BulkItem(BaseModel):
     description: str
     reason: str = Field(..., description="Short reason shown on the line")
     payload: dict[str, Any] = Field(default_factory=dict)
+    finding_ids: list[str] = Field(default_factory=list, description="Deterministic findings this item resolves")
 
 
 class ReviewPacket(BaseModel):

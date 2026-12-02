@@ -1,0 +1,288 @@
+# Held-out answer key for the Keka test source. Read ONLY by agents/validation (answer_key checks,
+# informational, never blocking). Never put this content in a stage agent prompt.
+# Source: thoughtfocus_nsk.tf_gpt_keka_ns_raw_daily, as refreshed in notebook
+# "NS Keka Refresh - raw_daily to Genie" (1269613915269388). Issues re-verified with SQL on raw_daily 2026-12-02.
+stage1_known_issues:
+  - id: boolean_status_codes
+    description: >
+      Multi-value status codes arrive as BOOLEAN (upstream defect): keka_leave_request_inc has 5 status labels
+      but leave_request_status_code holds only true/false; 10 keka_employees_inc *_code columns are BOOLEAN too.
+      The label columns are the reliable values.
+    finding_pattern: "keka_leave_request_inc\\.leave_request_status_code"
+  - id: employee_boolean_codes
+    description: keka_employees_inc status codes (e.g. account_status_code, exit_type_code) stored as BOOLEAN
+    finding_pattern: "keka_employees_inc\\.(account_status|exit_type|exit_status|employment_status|time_type|worker_type)_code"
+stage2_reference:
+  # the manual silver build (tf_enriched, refreshed from raw_daily): same table names, renamed columns.
+  # column_map: raw_daily column -> tf_enriched column, from tf_enriched column order (_rescued_data skipped).
+  catalog: thoughtfocus_nsk
+  schema: tf_enriched
+  table_map:
+    keka_currencies_inc: keka_currencies_inc
+    keka_departments_inc: keka_departments_inc
+    keka_employees_inc: keka_employees_inc
+    keka_employees_inc_skill: keka_employees_inc_skill
+    keka_exitreasons_inc: keka_exitreasons_inc
+    keka_group_types_inc: keka_group_types_inc
+    keka_groups_inc: keka_groups_inc
+    keka_holiday_calendar_dates_inc: keka_holiday_calendar_dates_inc
+    keka_holiday_calendar_inc: keka_holiday_calendar_inc
+    keka_leave_request_inc: keka_leave_request_inc
+    keka_locations_inc: keka_locations_inc
+    keka_noticeperiods_inc: keka_noticeperiods_inc
+    keka_titles_inc: keka_titles_inc
+  column_map:
+    keka_currencies_inc:
+      id: load_row_id
+      currency_id: currency_id
+      currency_code: currency_code
+      currency_name: currency_name
+    keka_departments_inc:
+      id: load_row_id
+      dept_id: keka_department_id
+      parent_id: parent_keka_department_id
+      dept_name: department_name
+      description: department_description
+      is_archived: is_department_archived
+      dept_head_id: department_head_keka_id
+      dept_head_first_name: department_head_first_name
+      dept_head_last_name: department_head_last_name
+      dept_head_email: department_head_email
+    keka_employees_inc:
+      id: load_row_id
+      emp_id: keka_employee_id
+      emp_code: employee_code
+      first_name: employee_first_name
+      middle_name: employee_middle_name
+      last_name: employee_last_name
+      display_name: employee_display_name
+      email_address: employee_work_email
+      job_title_id: job_title_id
+      job_title: job_title
+      rm_id: reporting_manager_keka_id
+      rm_emp_code: reporting_manager_employee_code
+      rm_first_name: reporting_manager_first_name
+      rm_last_name: reporting_manager_last_name
+      rm_email_address: reporting_manager_email
+      gender_code: gender_code
+      gender: gender
+      hire_date: hire_date
+      emergency_relation_person: emergency_relation_person
+      emergency_phone_number: emergency_phone_number
+      emergency_address: emergency_address
+      prior_experience: prior_experience
+      tf_experience: tf_experience
+      total_experience: total_experience
+      tenure_category: tenure_category
+      total_experience_in_days: total_experience_in_days
+      professional_summary: professional_summary
+      primary_skill: primary_skill
+      secondary_skill: secondary_skill
+      hrbp_emp_code: hrbp_employee_code
+      hrbp_name: hrbp_name
+      pmo_emp_code: pmo_employee_code
+      pmo_name: pmo_name
+      customer: deployed_customer_name
+      vendor: vendor
+      band_info_id: band_info_id
+      band_info: band_info
+      career_stream_code: career_stream_code
+      career_stream_id: career_stream_id
+      career_stream: career_stream
+      business_unit_id: business_unit_id
+      business_unit: business_unit_name
+      department_id: department_id
+      department: department_name
+      sub_department_id: sub_department_id
+      sub_department: sub_department
+      location_id: location_id
+      location: location_name
+      horizontal_id: horizontal_id
+      horizontal: horizontal_name
+      cost_center: cost_center
+      pay_group: pay_group
+      project_team: project_team
+      client_team: client_team
+      legal_entity_id: legal_entity_id
+      legal_entity: legal_entity_name
+      leave_plan_id: leave_plan_id
+      leave_plan: leave_plan
+      holiday_calendar_id: holiday_calendar_id
+      holiday_calendar: holiday_calendar
+      pay_grade_id: pay_grade_id
+      pay_grade: pay_grade
+      shift_policy_id: shift_policy_id
+      shift_policy: shift_policy
+      weekly_off_policy_id: weekly_off_policy_id
+      weekly_off_policy: weekly_off_policy
+      capture_id: capture_id
+      capture_scheme: capture_scheme
+      expense_policy_id: expense_policy_id
+      expense_policy: expense_policy
+      overtime_policy_id: overtime_policy_id
+      overtime_policy: overtime_policy
+      l2manager_id: level2_manager_keka_id
+      l2manager_first_name: level2_manager_first_name
+      l2manager_last_name: level2_manager_last_name
+      l2manager_email_address: level2_manager_email
+      dotted_line_manager_id: dotted_line_manager_keka_id
+      dotted_line_manager_first_name: dotted_line_manager_first_name
+      dotted_line_manager_last_name: dotted_line_manager_last_name
+      dotted_line_manager_email: dotted_line_manager_email
+      indirect_manager_id: indirect_manager_keka_id
+      indirect_manager_first_name: indirect_manager_first_name
+      indirect_manager_last_name: indirect_manager_last_name
+      indirect_manager_email_address: indirect_manager_email
+      contingent_type_id: contingent_type_id
+      contingent_type: contingent_type
+      time_type_code: time_type_code
+      time_type: time_type
+      worker_type_code: worker_type_code
+      worker_type: worker_type
+      is_private: is_private
+      is_profile_complete: is_profile_complete
+      marital_status_code: marital_status_code
+      marital_status: marital_status
+      marriage_date: marriage_date_text
+      date_of_birth: date_of_birth
+      resignation_submitted_date: resignation_submitted_date_text
+      exit_date: exit_date
+      employment_status_code: employment_status_code
+      employment_status: employment_status
+      account_status_code: account_status_code
+      account_status: account_status
+      invitation_status_code: invitation_status_code
+      invitation_status: invitation_status
+      exit_status_code: exit_status_code
+      exit_status: exit_status
+      exit_type_code: exit_type_code
+      exit_type: exit_type
+      exit_reason: exit_reason_name
+      personal_email_address: personal_email_address
+      work_phone: work_phone
+      home_phone: home_phone
+      mobile_phone: mobile_phone
+      blood_group_code: blood_group_code
+      blood_group: blood_group
+      nationality: nationality
+      attendance_number: attendance_number
+      probation_end_date: probation_end_date
+      current_address_line1: current_address_line1
+      current_address_line2: current_address_line2
+      current_address_city: current_address_city
+      current_address_state: current_address_state
+      current_address_pincode: current_address_pincode
+      current_address_country: current_address_country
+      permanent_address_line1: permanent_address_line1
+      permanent_address_line2: permanent_address_line2
+      permanent_address_city: permanent_address_city
+      permanent_address_state: permanent_address_state
+      permanent_address_pincode: permanent_address_pincode
+      permanent_address_country: permanent_address_country
+      relation_id: relation_id
+      relation_type: relation_type
+      relation_gender: relation_gender
+      relation_first_name: relation_first_name
+      relation_last_name: relation_last_name
+      relation_display_name: relation_display_name
+      relation_email: relation_email
+      relation_dob: relation_dob
+      relation_profession: relation_profession
+      relation_mobile: relation_mobile
+      tracking_policy_identifier: tracking_policy_identifier
+      tracking_policy_title: tracking_policy_title
+      image_file_name: image_file_name
+      image_thumbs_small: image_thumbs_small
+      image_thumbs_medium: image_thumbs_medium
+      image_thumbs_big: image_thumbs_big
+      leave_status: current_leave_status
+      leave_start_date: current_leave_start_date_text
+      leave_end_date: current_leave_end_date_text
+      alumni_correction: alumni_correction
+      last_modified_datetime: employee_last_modified_at_text
+      resource_type: resource_type
+    keka_employees_inc_skill:
+      id: load_row_id
+      emp_id: keka_employee_id
+      emp_code: employee_code
+      skill_category_primary: skill_category_primary
+      skill_category_secondary: skill_category_secondary
+      skill_area_primary: skill_area_primary
+      skill_area_secondary: skill_area_secondary
+      other_skills: other_skills
+      api_run_datetime: etl_api_extract_at_text
+    keka_exitreasons_inc:
+      id: load_row_id
+      exit_reason_type: exit_reason_type
+      exitreason_id: exit_reason_id
+      exitreason_name: exit_reason_name
+    keka_group_types_inc:
+      id: load_row_id
+      group_type_id: group_type_id
+      group_type_code: group_type_code
+      group_type_name: group_type_name
+    keka_groups_inc:
+      id: load_row_id
+      group_id: group_id
+      group_type_id: group_type_code
+      group_name: group_name
+      group_code: group_code
+      group_description: group_description
+    keka_holiday_calendar_dates_inc:
+      id: load_row_id
+      holiday_calendar_id: holiday_calendar_id
+      holiday_date_id: holiday_date_id
+      holiday_name: holiday_name
+      holiday_date: holiday_date
+      is_rh: is_restricted_holiday
+    keka_holiday_calendar_inc:
+      id: load_row_id
+      holiday_calendar_id: holiday_calendar_id
+      holiday_calendar_name: holiday_calendar_name
+    keka_leave_request_inc:
+      id: load_row_id
+      leave_request_id: leave_request_id
+      emp_id: keka_employee_id
+      emp_code: employee_code
+      from_date: leave_start_date
+      to_date: leave_end_date
+      from_session: leave_start_session_code
+      from_session_type: leave_start_session
+      to_session: leave_end_session_code
+      to_session_type: leave_end_session
+      leave_requested_on: leave_requested_at_text
+      leave_notes: leave_notes
+      leave_request_status_code: leave_request_status_code
+      leave_request_status: leave_request_status
+      leave_reason: leave_reason
+      cancel_reject_reason: cancel_reject_reason
+      leave_type_identifier: leave_type_id
+      leave_type_name: leave_type_name
+      leave_count: leave_count
+      duration_unit: leave_amount_unit_code
+      duration: leave_amount
+      duration_string: leave_amount_text
+      last_action_taken_on: last_action_at_text
+      api_run_date: etl_api_extract_at_text
+    keka_locations_inc:
+      id: load_row_id
+      keka_location_id: keka_location_id
+      keka_location: location_name
+      keka_description: location_description
+      keka_country_code: location_country_code
+      keka_city: location_city
+      keka_state: location_state
+      keka_zip: location_zip
+      sf_location_id: sf_location_id
+      sf_location: sf_location
+      leave_hours: leave_hours_per_day
+    keka_noticeperiods_inc:
+      id: load_row_id
+      notice_period_id: notice_period_id
+      notice_period_name: notice_period_name
+    keka_titles_inc:
+      id: load_row_id
+      title_id: job_title_id
+      title_name: job_title_name
+      title_description: job_title_description
+      api_run_date_time: api_run_at_text

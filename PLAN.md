@@ -71,6 +71,27 @@ Status (2026-11-09), verified by `setup/phase0_setup_and_verify`:
 
 Exit: NetSuite through gate 3; agents independently surface the known issues in `eval/netsuite` (duplicate customer ids, 0 sentinel keys, orphan task project ids, HH.MM hours column).
 
+Slices and status:
+
+| Slice | Status |
+|---|---|
+| 1. Control store (`agents/common/store.py`) + stage controller (`agents/common/controller.py`) | Done; unit-tested (transitions, gating, gate blockers, stale propagation) |
+| 2. Stage 1 deterministic profiler (`agents/profiling/profiler.py`) + `config/sources/netsuite.yaml` | Done; on NetSuite (6 tables, 41 read-only queries, ~15s) it finds all four known issues, cross-checked with separate SQL |
+| 3. Stage 1 agent (`agents/stages/s1_profile.py`, `agents/profiling/findings.py`) | Done |
+| 4. App: registration, run tracker, gate summary, review cards (both views), decisions, Validator panel | Done |
+| 5. Stage 2 Standardize (`agents/stages/s2_enrich.py`, `jobs/executor.py`), Validator and Documenter subagents | Built; rerunning from the corrected source |
+
+Source (corrected 2026-12-01): `thoughtfocus_nsk.tf_gpt_keka_ns_raw_daily`. All runs, cards, reports, docs and stress
+schemas built from the earlier schema were deleted. Known issues on the corrected source are in `eval/<source>/answer_key.yaml`
+(held out; read only by the Validator).
+
+Stage 1 agent design notes:
+- The agent gets 46 compact findings (~19 KB) plus a table overview, not the full facts; it drills in with `get_profile` and `run_sql`.
+- It submits cards and bulk items one at a time (`add_card`, `add_bulk_item`); each is checked on arrival (schema, evidence query actually executed, allowed payload action, finding ids, no double coverage). A one-shot packet (~35 KB) was cut off at the output limit.
+- Final checks: every finding covered exactly once; high/medium only in cards.
+- LLM client calls the serving endpoint over REST with SDK auth (no `openai`/`httpx` dependency in the job).
+- Agent claims are spot-checked by the Validator subagent with separate SQL on every draft.
+
 ## Phase 2: Stages 4-8 + chat + clarity (about 4 weeks)
 
 - Stage 4 model (grain, orphan and reconciliation checks; conformed dimension proposals).

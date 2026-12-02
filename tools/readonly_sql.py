@@ -59,6 +59,13 @@ class ReadOnlySql:
     warehouse_id: str
     max_rows: int = 200
     log: QueryLog = field(default_factory=QueryLog)
+    _conn: Any = field(default=None, init=False, repr=False)
+
+    def _connection(self):
+        """One connection per instance, reused across queries."""
+        if self._conn is None:
+            self._conn = self._connect()
+        return self._conn
 
     def _connect(self):
         # Imported lazily so the guard can be used and tested without the connector installed.
@@ -76,7 +83,7 @@ class ReadOnlySql:
         """Tool entry point. Returns query_id, columns, rows (capped) and whether output was truncated."""
         text = assert_read_only(sql)
         query_id = hashlib.md5(f"{text}|{time.time_ns()}".encode()).hexdigest()[:12]
-        with self._connect() as conn, conn.cursor() as cur:
+        with self._connection().cursor() as cur:
             cur.execute(text)
             rows = cur.fetchmany(self.max_rows + 1)
             columns = [d[0] for d in cur.description or []]

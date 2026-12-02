@@ -143,3 +143,32 @@ CREATE TABLE IF NOT EXISTS semantic_builder_poc.control.benchmark_results (
   executed_at      TIMESTAMP NOT NULL,
   CONSTRAINT benchmark_results_pk PRIMARY KEY (result_id)
 ) COMMENT 'Question, expected SQL, generated SQL, pass/fail, run ID';
+
+-- Added 2026-12-01: Validator and Documenter subagents.
+CREATE TABLE IF NOT EXISTS semantic_builder_poc.control.validation_reports (
+  report_id        STRING    NOT NULL,
+  stage_run_id     STRING    NOT NULL,
+  run_id           STRING    NOT NULL,
+  stage            INT       NOT NULL,
+  target           STRING    NOT NULL COMMENT 'draft (gate input) | execute (built output) | promote',
+  status           STRING    NOT NULL COMMENT 'passed | warning | failed; failed blocks the gate',
+  summary          STRING    NOT NULL,
+  checks_json      STRING    NOT NULL COMMENT 'Every check: id, category, name, status, expected, actual, detail',
+  created_at       TIMESTAMP NOT NULL,
+  CONSTRAINT validation_reports_pk PRIMARY KEY (report_id),
+  CONSTRAINT validation_reports_stage_run_fk FOREIGN KEY (stage_run_id) REFERENCES semantic_builder_poc.control.stage_runs (stage_run_id)
+) COMMENT 'Validator subagent reports per stage run; the gate opens only on a passed or warning report';
+
+CREATE TABLE IF NOT EXISTS semantic_builder_poc.control.doc_artifacts (
+  doc_id           STRING    NOT NULL,
+  run_id           STRING    COMMENT 'Null for source-level docs (process, data dictionary)',
+  stage_run_id     STRING,
+  source_id        STRING    NOT NULL,
+  kind             STRING    NOT NULL COMMENT 'run | process | data_dictionary | deploy',
+  volume_path      STRING    NOT NULL,
+  git_path         STRING,
+  git_sha          STRING,
+  content_sha256   STRING    NOT NULL,
+  created_at       TIMESTAMP NOT NULL,
+  CONSTRAINT doc_artifacts_pk PRIMARY KEY (doc_id)
+) COMMENT 'Documents written by the Documenter subagent';

@@ -1,0 +1,24 @@
+# Keka HR test source. Registration input only: what a user would type in the registration form.
+# No modelling hints; the agents must find keys, codes, placeholders and relationships.
+source_id: keka
+raw_location: { catalog: thoughtfocus_nsk, schema: tf_gpt_keka_ns_raw_daily }
+target_location: { catalog: semantic_builder_poc, silver_schema: keka_silver, gold_schema: keka_gold }
+description: >
+  Keka HR exports for a professional services company: employees (profile, organisation, managers,
+  employment and exit status), skills, departments, groups, locations, job titles, holiday calendars,
+  leave requests, exit reasons, notice periods and currencies. Used for headcount, attrition and
+  leave reporting.
+domain_label: hr
+scope:
+  include_tables: ["keka_*"]
+  exclude_tables: []
+seed_questions:
+  - How many employees joined and left each month?
+  - Which departments have the highest voluntary attrition?
+  - How many approved leave days were taken per location last quarter?
+glossary:
+  source: none
+reviewers:
+  data_engineer: senthil.raja@thoughtfocus.com
+  data_owner: senthil.raja@thoughtfocus.com
+  analyst: senthil.raja@thoughtfocus.com

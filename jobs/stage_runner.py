@@ -106,10 +106,14 @@ def main() -> None:
     mlflow.set_tracking_uri("databricks")
     mlflow.set_experiment(f"{args.experiment_dir}/stage_agents")
 
+    job_run_id = int(args.job_run_id) if args.job_run_id.strip().isdigit() else None
+    if args.stage != 0:
+        run_stage(args, job_run_id)
+        return
+
     store = ControlStore(args.catalog, args.warehouse_id)
     attempt = store.next_attempt(args.run_id, args.stage)
     stage_run_id = f"{args.run_id}-s{args.stage}-a{attempt}-{uuid.uuid4().hex[:6]}"
-    job_run_id = int(args.job_run_id) if args.job_run_id.strip().isdigit() else None
     running = "drafting" if args.action == "draft" else "executing"
     store.record(stage_run_id=stage_run_id, run_id=args.run_id, stage=args.stage, attempt=attempt,
                  status=running, job_run_id=job_run_id)
@@ -134,6 +138,82 @@ def main() -> None:
     except Exception as e:
         store.record(stage_run_id=stage_run_id, run_id=args.run_id, stage=args.stage, attempt=attempt,
                      status="failed", error_message=f"{type(e).__name__}: {e}\n{traceback.format_exc()[-3000:]}")
+        raise
+
+
+def run_stage(args: argparse.Namespace, job_run_id: int | None) -> None:
+    """Stages 1-8: the app created the attempt through the controller (pending for draft,
+    approved for execute); this moves it through the state machine around the stage module.
+
+    After a draft, the Validator subagent checks it (module.validate). A failed report rejects the
+    draft and starts an automatic redraft with the failures as feedback, at most MAX_AUTO_REDRAFTS
+    times; after that the attempt stays awaiting_review with its gate closed for a human. After an
+    execute, module.validate_execute (if present) reconciles the output; a failure fails the attempt.
+    The Documenter publishes the run document after every step (best effort)."""
+    from agents.common.controller import MAX_AUTO_REDRAFTS, Controller, auto_redrafts_used
+    from agents.common.store import ControlStore as Store
+    from agents.validation.report import redraft_reason
+
+    ctl = Controller(Store(args.catalog, args.warehouse_id))
+    want = "pending" if args.action == "draft" else "approved"
+    rows = [r for r in ctl.stage_runs(args.run_id) if r["stage"] == args.stage and r["status"] == want]
+    if not rows:
+        raise SystemExit(f"no {want} attempt of stage {args.stage} for run {args.run_id}")
+    stage_run_id = max(rows, key=lambda r: r["attempt"])["stage_run_id"]
+    module = importlib.import_module(STAGES[args.stage])
+    while True:
+        _run_one(args, ctl, module, stage_run_id, job_run_id)
+        if args.action != "draft" or not hasattr(module, "validate"):
+            break
+        report = module.validate(args=args, stage_run_id=stage_run_id)
+        _document(args, ctl, stage_run_id)
+        if report.status != "failed":
+            break
+        if auto_redrafts_used(ctl.stage_runs(args.run_id), args.stage) >= MAX_AUTO_REDRAFTS:
+            print(f"Validator failed and {MAX_AUTO_REDRAFTS} automatic redrafts are used: gate stays closed for review")
+            break
+        ctl.transition(stage_run_id, "rejected", error_message=redraft_reason(report))
+        stage_run_id = ctl.start_stage(args.run_id, args.stage)["stage_run_id"]
+    if args.action == "execute":
+        _document(args, ctl, stage_run_id)
+
+
+def _document(args, ctl, stage_run_id: str) -> None:
+    try:
+        from agents.docs.documenter import Documenter
+
+        mapping = None
+        sr = ctl.store.get("stage_runs", stage_run_id)
+        if sr["stage"] >= 2:
+            from agents.stages.s2_enrich import load_approved_mapping
+            mapping = load_approved_mapping(ctl.store, sr["run_id"])
+        Documenter(ctl.store, args.catalog, git_repo=args.git_repo, git_branch=args.git_branch,
+                   secret_scope=args.secret_scope).publish(sr["run_id"], stage_run_id, mapping=mapping)
+    except Exception as e:  # documentation never fails a stage
+        print(f"Documenter failed (stage unaffected): {type(e).__name__}: {e}")
+
+
+def _run_one(args, ctl, module, stage_run_id: str, job_run_id: int | None) -> None:
+    ctl.transition(stage_run_id, "drafting" if args.action == "draft" else "executing", job_run_id=job_run_id)
+    try:
+        with mlflow.start_run(run_name=stage_run_id):
+            mlflow.log_params({"run_id": args.run_id, "stage": args.stage, "action": args.action})
+            result = getattr(module, args.action)(args=args, stage_run_id=stage_run_id)
+            if result.get("summary"):
+                mlflow.log_dict(result["summary"], "summary.json")
+            trace_id = mlflow.get_last_active_trace_id()
+        fields = {"artifact_path": result.get("artifact_path"), "trace_id": trace_id}
+        if result.get("artifact_version"):
+            fields["artifact_version"] = result["artifact_version"]
+        status = result["status"]
+        if args.action == "execute" and status == "done" and hasattr(module, "validate_execute"):
+            report = module.validate_execute(args=args, stage_run_id=stage_run_id)
+            if report.status == "failed":  # outputs stay in place (create-only) for inspection
+                status, fields["error_message"] = "failed", "[validator] execute output failed reconciliation: " + report.summary
+        ctl.transition(stage_run_id, status, **fields)
+    except Exception as e:
+        ctl.transition(stage_run_id, "failed",
+                       error_message=f"{type(e).__name__}: {e}\n{traceback.format_exc()[-3000:]}")
         raise
 
 

@@ -11,11 +11,13 @@ artifact Volume; data changes happen in the executor after approval, never here.
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, TypeVar
 
 import mlflow
-from databricks.sdk import WorkspaceClient
+import requests
+from databricks.sdk.core import Config
 from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
@@ -45,8 +47,11 @@ class ToolAgent:
     temperature: float | None = None
     max_tokens: int = 16000
 
+    request_timeout: int = 600
+
     def __post_init__(self) -> None:
-        self._client = WorkspaceClient().serving_endpoints.get_open_ai_client()
+        # Plain REST (OpenAI-compatible chat format) with SDK auth: no openai/httpx dependency.
+        self._cfg = Config()
         self._by_name = {t.name: t for t in self.tools}
 
     @mlflow.trace(span_type="TOOL")
@@ -62,55 +67,86 @@ class ToolAgent:
             return json.dumps({"error": f"{type(e).__name__}: {e}"})
 
     def _complete(self, messages: list[dict[str, Any]], use_tools: bool) -> Any:
-        kwargs: dict[str, Any] = {
-            "model": self.endpoint,
-            "messages": messages,
-            "max_tokens": self.max_tokens,
-        }
+        """Returns the assistant message as a dict: {content, tool_calls?}."""
+        body: dict[str, Any] = {"messages": messages, "max_tokens": self.max_tokens}
         if self.temperature is not None:
-            kwargs["temperature"] = self.temperature
+            body["temperature"] = self.temperature
         if use_tools and self.tools:
-            kwargs["tools"] = [t.spec() for t in self.tools]
-        return self._client.chat.completions.create(**kwargs)
+            body["tools"] = [t.spec() for t in self.tools]
+        url = f"{self._cfg.host.rstrip('/')}/serving-endpoints/{self.endpoint}/invocations"
+        for attempt in range(3):
+            r = requests.post(url, json=body, headers=self._cfg.authenticate(), timeout=self.request_timeout)
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            if r.status_code >= 300:
+                raise RuntimeError(f"LLM call failed: {r.status_code} {r.text[:500]}")
+            return r.json()["choices"][0]["message"]
+        raise AssertionError("unreachable")
 
     @mlflow.trace(span_type="AGENT")
-    def run(self, system_prompt: str, user_message: str, response_model: type[T] | None = None) -> T | str:
+    def run(self, system_prompt: str, user_message: str, response_model: type[T] | None = None,
+            extra_checks: Callable[[T], list[str]] | None = None) -> T | str:
+        """extra_checks returns problems the schema cannot express (e.g. evidence must cite executed
+        queries); they go back to the model through the same repair loop as schema errors."""
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_message},
         ]
-        for _ in range(self.max_turns):
-            msg = self._complete(messages, use_tools=True).choices[0].message
-            if msg.tool_calls:
-                messages.append(msg.model_dump(exclude_none=True))
-                for call in msg.tool_calls:
-                    messages.append({
-                        "role": "tool",
-                        "tool_call_id": call.id,
-                        "content": self._call_tool(call.function.name, call.function.arguments),
-                    })
-                continue
-            content = msg.content or ""
-            if response_model is None:
-                return content
-            return self._parse_with_repair(messages, content, response_model)
+        self._turns = 0
+        content = self._until_answer(messages)
+        if response_model is None:
+            return content
+        return self._parse_with_repair(messages, content, response_model, extra_checks)
+
+    def _until_answer(self, messages: list[dict[str, Any]]) -> str:
+        """Call the model, running any tool calls, until it answers with text. The turn budget is
+        shared by the first answer and every repair round."""
+        while self._turns < self.max_turns:
+            self._turns += 1
+            msg = self._complete(messages, use_tools=True)
+            calls = msg.get("tool_calls") or []
+            if not calls:
+                return _text(msg.get("content"))
+            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+            for call in calls:
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": call["id"],
+                    "content": self._call_tool(call["function"]["name"], call["function"].get("arguments")),
+                })
         raise RuntimeError(f"agent did not finish within {self.max_turns} turns")
 
-    def _parse_with_repair(self, messages: list[dict[str, Any]], content: str, model: type[T]) -> T:
-        """Validate the final answer against the schema; on failure, send the errors back to the model."""
+    def _parse_with_repair(self, messages: list[dict[str, Any]], content: str, model: type[T],
+                           extra_checks: Callable[[T], list[str]] | None = None) -> T:
+        """Validate the final answer; on failure, send the errors back to the model."""
         for attempt in range(self.max_repair_attempts + 1):
             try:
-                return model.model_validate_json(_strip_fences(content))
+                parsed = model.model_validate_json(_strip_fences(content))
+                problems = extra_checks(parsed) if extra_checks else []
+                if not problems:
+                    return parsed
+                errors = json.dumps(problems)
             except ValidationError as e:
-                if attempt == self.max_repair_attempts:
-                    raise
-                messages += [
-                    {"role": "assistant", "content": content},
-                    {"role": "user", "content": "Your output failed validation. Fix every error and return only "
-                                                "the corrected JSON.\n" + e.json(include_url=False)},
-                ]
-                content = self._complete(messages, use_tools=False).choices[0].message.content or ""
+                parsed, problems, errors = None, [], e.json(include_url=False)
+            if attempt == self.max_repair_attempts:
+                if parsed is None:
+                    model.model_validate_json(_strip_fences(content))  # re-raise the ValidationError
+                raise ValueError("packet failed checks after repair attempts: " + "; ".join(problems))
+            messages += [
+                {"role": "assistant", "content": content},
+                {"role": "user", "content": "Your output failed validation. Fix every error (you may use the "
+                                            "tools again) and return only the corrected JSON.\n" + errors},
+            ]
+            content = self._until_answer(messages)
         raise AssertionError("unreachable")
+
+
+def _text(content: Any) -> str:
+    """Message content can be a string or a list of content parts."""
+    if isinstance(content, list):
+        return "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    return content or ""
 
 
 def _strip_fences(text: str) -> str:

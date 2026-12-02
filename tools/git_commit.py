@@ -46,13 +46,21 @@ class GitCommitter:
         return {"repo": repo["full_name"], "can_push": repo.get("permissions", {}).get("push"),
                 "head": ref["object"]["sha"]}
 
-    def commit_files(self, files: dict[str, str], message: str) -> str:
-        """files: repo-relative path (under path_prefix) -> text content. Returns the new commit SHA."""
-        if not files:
+    def list_paths(self, prefix: str = "") -> list[str]:
+        """Blob paths on the branch head (whole repo tree), optionally under a prefix."""
+        head_sha = self._req("GET", f"/git/ref/heads/{self.branch}")["object"]["sha"]
+        tree = self._req("GET", f"/git/trees/{head_sha}?recursive=1")["tree"]
+        return sorted(e["path"] for e in tree if e["type"] == "blob" and e["path"].startswith(prefix))
+
+    def commit_files(self, files: dict[str, str], message: str, delete: list[str] | None = None) -> str:
+        """files: repo-relative path (under path_prefix) -> text content; delete: paths (under path_prefix)
+        to remove (a tree entry with sha null). Returns the new commit SHA."""
+        if not files and not delete:
             raise ValueError("nothing to commit")
         head_sha = self._req("GET", f"/git/ref/heads/{self.branch}")["object"]["sha"]
         base_tree = self._req("GET", f"/git/commits/{head_sha}")["tree"]["sha"]
-        tree = []
+        tree = [{"path": f"{self.path_prefix}/{p}".lstrip("/"), "mode": "100644", "type": "blob", "sha": None}
+                for p in (delete or [])]
         for rel_path, content in files.items():
             blob = self._req("POST", "/git/blobs", json={"content": content, "encoding": "utf-8"})
             tree.append({"path": f"{self.path_prefix}/{rel_path}".lstrip("/"), "mode": "100644",
