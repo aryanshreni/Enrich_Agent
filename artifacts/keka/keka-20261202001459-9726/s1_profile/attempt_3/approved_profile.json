@@ -1,0 +1,603 @@
+{
+  "source_id": "keka",
+  "run_id": "keka-20261202001459-9726",
+  "stage": 1,
+  "stage_run_id": "keka-20261202001459-9726-s1-a3",
+  "approved_at": "2026-12-02T01:45:35.593940+00:00",
+  "decisions": [
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:units:leave_duration",
+      "title": "How should leave amounts be counted, given that some are in hours and some in days?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "keep_as_is",
+        "table": "keka_leave_request_inc",
+        "columns": [
+          "leave_count",
+          "duration"
+        ],
+        "derived_measure": {
+          "name": "leave_days",
+          "expression": "CASE WHEN duration_unit = 1 THEN leave_count / 8.0 ELSE leave_count END",
+          "hours_per_day": 8,
+          "unit_column": "duration_unit",
+          "hour_unit_value": 1
+        }
+      },
+      "finding_ids": [
+        "clock:keka_leave_request_inc.leave_count",
+        "clock:keka_leave_request_inc.duration"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "149849e9d64644c4bbe5eb3328b734ae",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:dedup:lookup_lookalikes",
+      "title": "Are lookup entries that share the same details (currencies, departments, group types, job titles) duplicates?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "keep_as_is",
+        "tables": [
+          "keka_currencies_inc",
+          "keka_departments_inc",
+          "keka_group_types_inc",
+          "keka_titles_inc"
+        ],
+        "row_keys": {
+          "keka_currencies_inc": [
+            "currency_id"
+          ],
+          "keka_departments_inc": [
+            "dept_id"
+          ],
+          "keka_group_types_inc": [
+            "group_type_code"
+          ],
+          "keka_titles_inc": [
+            "title_id"
+          ]
+        }
+      },
+      "finding_ids": [
+        "duprows:keka_currencies_inc",
+        "duprows:keka_departments_inc",
+        "duprows:keka_group_types_inc",
+        "duprows:keka_titles_inc"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "b1ce6e2420744b85967310f331992d13",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:codes:employee_status_flags",
+      "title": "Which columns should we trust for employment type, worker type, account status and exit type: the yes/no codes or the text labels?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "keka_employees_inc",
+        "replace": {
+          "time_type_code": "time_type",
+          "worker_type_code": "worker_type",
+          "account_status_code": "account_status",
+          "exit_status_code": "exit_status",
+          "exit_type_code": "exit_type"
+        }
+      },
+      "finding_ids": [
+        "codelabel:keka_employees_inc.time_type_code",
+        "codelabel:keka_employees_inc.worker_type_code",
+        "codelabel:keka_employees_inc.account_status_code",
+        "codelabel:keka_employees_inc.exit_status_code",
+        "codelabel:keka_employees_inc.exit_type_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "3729f974db264815a359602c96b20234",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:rel:manager_codes",
+      "title": "How should blank manager and PMO codes be treated, and which table do they point to?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "placeholder_to_null",
+        "table": "keka_employees_inc",
+        "columns": [
+          "rm_emp_code",
+          "pmo_emp_code"
+        ],
+        "values": {
+          "rm_emp_code": [
+            ""
+          ],
+          "pmo_emp_code": [
+            "",
+            "NA"
+          ]
+        },
+        "reject_relationships": [
+          {
+            "child_table": "keka_employees_inc",
+            "child_column": "rm_emp_code",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_code"
+          },
+          {
+            "child_table": "keka_employees_inc",
+            "child_column": "pmo_emp_code",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_code"
+          }
+        ],
+        "join_to": {
+          "parent_table": "keka_employees_inc",
+          "parent_column": "emp_code"
+        }
+      },
+      "finding_ids": [
+        "sentinel:keka_employees_inc.rm_emp_code->keka_employees_inc_skill.emp_code",
+        "orphan:keka_employees_inc.rm_emp_code->keka_employees_inc_skill.emp_code",
+        "sentinel:keka_employees_inc.pmo_emp_code->keka_employees_inc_skill.emp_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "7f85aa28ed6640e39235650ffa7a36e9",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:dedup:groups",
+      "title": "Should repeated group names in the groups list be merged into one?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "B",
+      "payload": {
+        "action": "keep_all_and_flag",
+        "table": "keka_groups_inc",
+        "compare_columns": [
+          "group_type_id",
+          "group_name",
+          "group_code",
+          "group_description"
+        ],
+        "flag_column": "is_repeated_group"
+      },
+      "finding_ids": [
+        "duprows:keka_groups_inc"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "cd95bfa9e96c4635a6553557c6081af5",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:rel:skill_not_a_parent",
+      "title": "Should employees and leave requests be joined to the skills table as if it were their master list?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "reject_relationship",
+        "relationships": [
+          {
+            "child_table": "keka_employees_inc",
+            "child_column": "emp_id",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_id"
+          },
+          {
+            "child_table": "keka_employees_inc",
+            "child_column": "emp_code",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_code"
+          },
+          {
+            "child_table": "keka_leave_request_inc",
+            "child_column": "emp_id",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_id"
+          },
+          {
+            "child_table": "keka_leave_request_inc",
+            "child_column": "emp_code",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_code"
+          }
+        ]
+      },
+      "finding_ids": [
+        "orphan:keka_employees_inc.emp_id->keka_employees_inc_skill.emp_id",
+        "orphan:keka_employees_inc.emp_code->keka_employees_inc_skill.emp_code",
+        "orphan:keka_leave_request_inc.emp_id->keka_employees_inc_skill.emp_id",
+        "orphan:keka_leave_request_inc.emp_code->keka_employees_inc_skill.emp_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "1ade12d92a15446dbeb857e3bce2cffb",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:codes:career_stream",
+      "title": "Which column should identify a career stream: the short code, the name, or the id?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "keka_employees_inc",
+        "replace": {
+          "career_stream_code": "career_stream"
+        }
+      },
+      "finding_ids": [
+        "codelabel:keka_employees_inc.career_stream_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "1b8e313d797242a7a771933cb228645d",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:rel:job_title_orphans",
+      "title": "What should we do with 70 employees whose job title id is missing from the job titles list?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "keka_employees_inc",
+        "replace": {
+          "job_title_id": "job_title"
+        }
+      },
+      "finding_ids": [
+        "orphan:keka_employees_inc.job_title_id->keka_titles_inc.title_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "a4d341f9e07e408a866fae174b8386da",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:dedup:skill_rows",
+      "title": "Are the look-alike rows in the skills table real duplicates?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_as_row_key",
+        "table": "keka_employees_inc_skill",
+        "columns": [
+          "emp_id"
+        ]
+      },
+      "finding_ids": [
+        "duprows:keka_employees_inc_skill"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "4e9efdd80ea94c9db2a7ffe75c59d525",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:dedup:locations",
+      "title": "Are 'Dallas' and 'Texas' the same office location?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "C",
+      "payload": {
+        "action": "keep_all_and_flag",
+        "table": "keka_locations_inc",
+        "compare_columns": [
+          "keka_description",
+          "keka_country_code",
+          "keka_city",
+          "keka_state",
+          "keka_zip"
+        ],
+        "flag_column": "is_same_site_as_other_location"
+      },
+      "finding_ids": [
+        "duprows:keka_locations_inc"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "799dd510f88d418ab3351c49ff1a4585",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:rel:holiday_calendar_gaps",
+      "title": "How should employees with a blank or unknown holiday calendar be handled?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "orphans_to_unknown",
+        "child_table": "keka_employees_inc",
+        "child_column": "holiday_calendar_id",
+        "parent_table": "keka_holiday_calendar_inc",
+        "parent_column": "holiday_calendar_id",
+        "placeholder_values": [
+          ""
+        ],
+        "rows_affected": 73
+      },
+      "finding_ids": [
+        "sentinel:keka_employees_inc.holiday_calendar_id->keka_holiday_calendar_inc.holiday_calendar_id",
+        "orphan:keka_employees_inc.holiday_calendar_id->keka_holiday_calendar_inc.holiday_calendar_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "bb02b781bf4d40dba4ea1e011e8c8329",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:codes:leave_request_status",
+      "title": "Should approved leave be identified by the leave status text instead of its yes/no code?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "keka_leave_request_inc",
+        "replace": {
+          "leave_request_status_code": "leave_request_status"
+        }
+      },
+      "finding_ids": [
+        "codelabel:keka_leave_request_inc.leave_request_status_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "84a5d55c7b554e15889a8723db98adb6",
+      "reason": null
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:drop_empty_employee_columns",
+      "title": "Leave out 20 employee columns that are empty on all 4,875 rows (gender, marital status, sub department, professional summary, skills text, relation id/profession, tracking policy, photo links, leave status and leave dates).",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "keka_employees_inc",
+        "columns": [
+          "gender_code",
+          "gender",
+          "professional_summary",
+          "primary_skill",
+          "secondary_skill",
+          "sub_department_id",
+          "sub_department",
+          "marital_status_code",
+          "marital_status",
+          "relation_id",
+          "relation_profession",
+          "tracking_policy_identifier",
+          "tracking_policy_title",
+          "image_file_name",
+          "image_thumbs_small",
+          "image_thumbs_medium",
+          "image_thumbs_big",
+          "leave_status",
+          "leave_start_date",
+          "leave_end_date"
+        ]
+      },
+      "finding_ids": [
+        "null:keka_employees_inc.gender_code",
+        "null:keka_employees_inc.gender",
+        "null:keka_employees_inc.professional_summary",
+        "null:keka_employees_inc.primary_skill",
+        "null:keka_employees_inc.secondary_skill",
+        "null:keka_employees_inc.sub_department_id",
+        "null:keka_employees_inc.sub_department",
+        "null:keka_employees_inc.marital_status_code",
+        "null:keka_employees_inc.marital_status",
+        "null:keka_employees_inc.relation_id",
+        "null:keka_employees_inc.relation_profession",
+        "null:keka_employees_inc.tracking_policy_identifier",
+        "null:keka_employees_inc.tracking_policy_title",
+        "null:keka_employees_inc.image_file_name",
+        "null:keka_employees_inc.image_thumbs_small",
+        "null:keka_employees_inc.image_thumbs_medium",
+        "null:keka_employees_inc.image_thumbs_big",
+        "null:keka_employees_inc.leave_status",
+        "null:keka_employees_inc.leave_start_date",
+        "null:keka_employees_inc.leave_end_date"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "5269553608064f67864b8bbce7552d47",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:confirm_clean_joins",
+      "title": "Confirm five joins where every row finds its match: skills to employees (id and code), leave requests to employees (id and code), holiday dates to holiday calendars.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "confirm_relationship",
+        "relationships": [
+          {
+            "child_table": "keka_employees_inc_skill",
+            "child_column": "emp_id",
+            "parent_table": "keka_employees_inc",
+            "parent_column": "emp_id"
+          },
+          {
+            "child_table": "keka_employees_inc_skill",
+            "child_column": "emp_code",
+            "parent_table": "keka_employees_inc",
+            "parent_column": "emp_code"
+          },
+          {
+            "child_table": "keka_leave_request_inc",
+            "child_column": "emp_id",
+            "parent_table": "keka_employees_inc",
+            "parent_column": "emp_id"
+          },
+          {
+            "child_table": "keka_leave_request_inc",
+            "child_column": "emp_code",
+            "parent_table": "keka_employees_inc",
+            "parent_column": "emp_code"
+          },
+          {
+            "child_table": "keka_holiday_calendar_dates_inc",
+            "child_column": "holiday_calendar_id",
+            "parent_table": "keka_holiday_calendar_inc",
+            "parent_column": "holiday_calendar_id"
+          }
+        ]
+      },
+      "finding_ids": [
+        "join:keka_employees_inc_skill.emp_id->keka_employees_inc.emp_id",
+        "join:keka_employees_inc_skill.emp_code->keka_employees_inc.emp_code",
+        "join:keka_leave_request_inc.emp_id->keka_employees_inc.emp_id",
+        "join:keka_leave_request_inc.emp_code->keka_employees_inc.emp_code",
+        "join:keka_holiday_calendar_dates_inc.holiday_calendar_id->keka_holiday_calendar_inc.holiday_calendar_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "e401a3e5156a49e287c6bd3e9c2ae1bb",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:contact_fields_stay_text",
+      "title": "Keep phone numbers and postal codes on the employee table as text.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "keep_as_is",
+        "table": "keka_employees_inc",
+        "columns": [
+          "emergency_phone_number",
+          "work_phone",
+          "home_phone",
+          "mobile_phone",
+          "relation_mobile",
+          "current_address_pincode",
+          "permanent_address_pincode"
+        ]
+      },
+      "finding_ids": [
+        "numeric_like:keka_employees_inc.emergency_phone_number",
+        "numeric_like:keka_employees_inc.work_phone",
+        "numeric_like:keka_employees_inc.home_phone",
+        "numeric_like:keka_employees_inc.mobile_phone",
+        "numeric_like:keka_employees_inc.relation_mobile",
+        "numeric_like:keka_employees_inc.current_address_pincode",
+        "numeric_like:keka_employees_inc.permanent_address_pincode"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "85d13153468448599e7deec6503e7ccd",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:ids_stay_text",
+      "title": "Keep employee code columns as text (employees emp_code and rm_emp_code, skills emp_code, leave requests emp_code).",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "keep_as_is",
+        "columns": [
+          {
+            "table": "keka_employees_inc",
+            "column": "emp_code"
+          },
+          {
+            "table": "keka_employees_inc",
+            "column": "rm_emp_code"
+          },
+          {
+            "table": "keka_employees_inc_skill",
+            "column": "emp_code"
+          },
+          {
+            "table": "keka_leave_request_inc",
+            "column": "emp_code"
+          }
+        ]
+      },
+      "finding_ids": [
+        "numeric_like:keka_employees_inc.emp_code",
+        "numeric_like:keka_employees_inc.rm_emp_code",
+        "numeric_like:keka_employees_inc_skill.emp_code",
+        "numeric_like:keka_leave_request_inc.emp_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "35d8b61eb0f249988ff0456024a24cc6",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:experience_to_number",
+      "title": "Store prior_experience and tf_experience (years of experience) as numbers; empty text becomes no value.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "keka_employees_inc",
+        "columns": [
+          "prior_experience",
+          "tf_experience"
+        ],
+        "target_type": "DOUBLE",
+        "empty_to_null": true
+      },
+      "finding_ids": [
+        "numeric_like:keka_employees_inc.prior_experience",
+        "numeric_like:keka_employees_inc.tf_experience"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "de6b5f7ace9e41ed90234533262cf820",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:reject_hrbp_link",
+      "title": "Do not join the HR business partner code (hrbp_emp_code) to the skills employee code.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "reject_relationship",
+        "relationships": [
+          {
+            "child_table": "keka_employees_inc",
+            "child_column": "hrbp_emp_code",
+            "parent_table": "keka_employees_inc_skill",
+            "parent_column": "emp_code"
+          }
+        ]
+      },
+      "finding_ids": [
+        "nolink:keka_employees_inc.hrbp_emp_code->keka_employees_inc_skill.emp_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "5e686433821c4bdb80c9ab393a56a57d",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "keka-20261202001459-9726-s1-a3:bulk:bulk:drop_empty_location_columns",
+      "title": "Leave out the two empty location columns sf_location_id and leave_hours (empty on all 31 rows).",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "keka_locations_inc",
+        "columns": [
+          "sf_location_id",
+          "leave_hours"
+        ]
+      },
+      "finding_ids": [
+        "null:keka_locations_inc.sf_location_id",
+        "null:keka_locations_inc.leave_hours"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "a4905e2687944267a62a78952501b539",
+      "reason": "bulk approval"
+    }
+  ]
+}
