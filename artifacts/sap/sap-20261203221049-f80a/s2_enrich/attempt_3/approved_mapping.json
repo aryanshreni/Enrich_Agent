@@ -1,0 +1,2040 @@
+{
+  "source_id": "sap",
+  "run_id": "sap-20261203221049-f80a",
+  "raw_catalog": "thoughtfocus_nsk",
+  "raw_schema": "tf_gpt_keka_ns_raw_daily",
+  "target_catalog": "semantic_builder_poc",
+  "target_schema": "sap_silver",
+  "tables": [
+    {
+      "source_table": "sap_projects",
+      "target_table": "sap_projects",
+      "comment": "SAP project master: one row per project with customer, people roles, cost/profit centers, billing type, vertical/horizontal classification and total contract value. Used to describe the projects that timesheet hours are booked against.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "INT",
+          "target_column": "project_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Surrogate row number of the project in the extract (1 to 2,490, unique). Not an SAP project number; use project_code for business joins.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_code",
+          "source_type": "STRING",
+          "target_column": "project_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP project code, unique per project. Timesheet lines join to the project through this code.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_name",
+          "source_type": "STRING",
+          "target_column": "project_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project name. Not unique: 2,216 distinct names across 2,490 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "start_date",
+          "source_type": "DATE",
+          "target_column": "start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Planned or actual project start date (2016-06-23 to 2025-07-01).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "end_date",
+          "source_type": "DATE",
+          "target_column": "end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Planned or actual project end date (2018-06-29 to 2029-05-14).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "stage_code",
+          "source_type": "STRING",
+          "target_column": "stage_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project lifecycle stage code (P001 to P005). Most projects are P005 (Closed).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "stage_name",
+          "source_type": "STRING",
+          "target_column": "stage_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project lifecycle stage name matching stage_code: Closed, In Execution, Completed, In Planning, Contract Preparation.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_code",
+          "source_type": "STRING",
+          "target_column": "customer_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer code for the project. Blank on 394 projects, which are the internal-category projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_name",
+          "source_type": "STRING",
+          "target_column": "customer_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer name for the project. Blank on 394 projects (same as blank customer_code).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager_id",
+          "source_type": "LONG",
+          "target_column": "project_manager_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP personnel ID of the project manager. 0 on one project means no manager assigned.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager",
+          "source_type": "STRING",
+          "target_column": "project_manager",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the project manager. Empty on one project.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_accountant_id",
+          "source_type": "LONG",
+          "target_column": "project_accountant_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP personnel ID of the project accountant. 0 on 10 projects means none assigned.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_accountant",
+          "source_type": "STRING",
+          "target_column": "project_accountant",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the project accountant. Empty on 10 projects; includes shared team accounts such as FIN_Team_Bangalore.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_controller_id",
+          "source_type": "LONG",
+          "target_column": "project_controller_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP personnel ID of the project controller. 0 on 28 projects means none assigned; one controller covers 2,412 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_controller",
+          "source_type": "STRING",
+          "target_column": "project_controller",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the project controller. Empty on 28 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_partner_id",
+          "source_type": "LONG",
+          "target_column": "project_partner_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP personnel ID of the project partner (senior sponsor). 0 on 46 projects means none assigned.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_partner",
+          "source_type": "STRING",
+          "target_column": "project_partner",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the project partner. Empty on 46 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "cost_center_code",
+          "source_type": "STRING",
+          "target_column": "cost_center_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center code of the project, 10-digit identifier kept as text so leading zeros are not lost.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "cost_center",
+          "source_type": "STRING",
+          "target_column": "cost_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center name for cost_center_code. 62 names for 141 codes, so the name is not a unique key.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "profit_center_code",
+          "source_type": "STRING",
+          "target_column": "profit_center_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Profit center code of the project, identifier kept as text.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "profit_center",
+          "source_type": "STRING",
+          "target_column": "profit_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Profit center name for profit_center_code (31 values).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_category",
+          "source_type": "STRING",
+          "target_column": "project_category",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project category: C = customer project (2,096), I = internal project (394).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency_code",
+          "source_type": "STRING",
+          "target_column": "currency_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "ISO currency code of the project (USD, INR, CAD, PHP, DOP). The tcv value is in this currency.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "currency",
+          "source_type": "STRING",
+          "target_column": "currency_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Currency name matching currency_code, for example United States Dollar.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "org_code",
+          "source_type": "INT",
+          "target_column": "org_code",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP organization (company) code owning the project, between 1700 and 8210.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "org_name",
+          "source_type": "STRING",
+          "target_column": "org_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Organization name for org_code. 21 names for 27 codes, so some names are shared across codes.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "restrict_time_posting",
+          "source_type": "STRING",
+          "target_column": "restrict_time_posting",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Y when time posting to the project is restricted (2,359 projects), N when allowed (131).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_by",
+          "source_type": "STRING",
+          "target_column": "last_modified_by",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "User ID that last changed the project record in SAP.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "last_modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "last_modified_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the project record was last changed in SAP. Same values as changed_on in the profile.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "cron_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "extracted_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the scheduled extract job loaded this row (2024-02-19 to 2025-07-18). Reflects load time, not a business event.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "ChangedOn",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "changed_on",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP change timestamp of the project record. Profile shows identical values to last_modified_datetime.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_id",
+          "source_type": "STRING",
+          "target_column": "vertical_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Vertical (industry business unit) identifier, for example HEPS or MFG. Blank on 1,378 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_code",
+          "source_type": "STRING",
+          "target_column": "vertical_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Short vertical code (for example PLSG, ML, CM). Blank on 1,378 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Vertical name, for example Payments or Ed Tech. Blank on 407 projects; it is filled on more projects than vertical_id/vertical_code.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_vertical_id",
+          "source_type": "STRING",
+          "target_column": "sub_vertical_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub-vertical identifier. Blank on 1,464 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_vertical_code",
+          "source_type": "STRING",
+          "target_column": "sub_vertical_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Short sub-vertical code. Blank on 1,472 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_vertical",
+          "source_type": "STRING",
+          "target_column": "sub_vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub-vertical name. Blank on 1,144 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal_id",
+          "source_type": "STRING",
+          "target_column": "horizontal_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Horizontal (cross-industry service line) identifier, for example TECH or DO. Blank on 1,430 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "horizontal_code",
+          "source_type": "STRING",
+          "target_column": "horizontal_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Horizontal code. Do not use to classify projects: code and name disagree, so horizontal (name) is the approved column. Blank on 1,430 projects.",
+          "drop": false,
+          "decision_ids": [
+            "92e920ecdbaf412a80604c05cea9ff42"
+          ]
+        },
+        {
+          "source_column": "horizontal",
+          "source_type": "STRING",
+          "target_column": "horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Horizontal name (Technology, Intelligent Domain Operations, Tech Services, Common, Product). This is the approved column for a project's horizontal; blank (1,425 projects) is reported as Unassigned.",
+          "drop": false,
+          "decision_ids": [
+            "92e920ecdbaf412a80604c05cea9ff42"
+          ]
+        },
+        {
+          "source_column": "sub_horizontal_id",
+          "source_type": "STRING",
+          "target_column": "sub_horizontal_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub-horizontal identifier, for example SHTECH. Blank on 1,633 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sub_horizontal_code",
+          "source_type": "STRING",
+          "target_column": "sub_horizontal_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub-horizontal code. Do not use to classify projects: code and name disagree, so sub_horizontal (name) is the approved column. Blank on 1,604 projects.",
+          "drop": false,
+          "decision_ids": [
+            "92e920ecdbaf412a80604c05cea9ff42"
+          ]
+        },
+        {
+          "source_column": "sub_horizontal",
+          "source_type": "STRING",
+          "target_column": "sub_horizontal",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Sub-horizontal name (for example Product & Application Engineering, Data). This is the approved column for a project's sub-horizontal; blank (1,540 projects) is reported as Unassigned.",
+          "drop": false,
+          "decision_ids": [
+            "92e920ecdbaf412a80604c05cea9ff42"
+          ]
+        },
+        {
+          "source_column": "billing_type_id",
+          "source_type": "STRING",
+          "target_column": "billing_type_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Billing type identifier (TE, FIXED, NB, MS, COST, TV, LIC). Blank on 1,452 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_type_code",
+          "source_type": "STRING",
+          "target_column": "billing_type_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Two-letter billing type code (TE, FM, NB, MS, CP, TV, LF). Blank on 1,452 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_type",
+          "source_type": "STRING",
+          "target_column": "billing_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Billing type name, for example T&E, Fixed Fee/Milestone, Non Billable. Blank on 1,452 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "changedon_unix_format",
+          "source_type": "STRING",
+          "target_column": "changed_on_unix_ms",
+          "target_type": "BIGINT",
+          "transform": {
+            "action": "cast",
+            "to_type": "BIGINT",
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Change time of the project record as Unix time in milliseconds, stored as a whole number. Null on 3 projects.",
+          "drop": false,
+          "decision_ids": [
+            "8730843a5497419fb24ad0f41a1f8bac"
+          ]
+        },
+        {
+          "source_column": "tcv",
+          "source_type": "DOUBLE",
+          "target_column": "tcv",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Total contract value of the project in its currency_code. Filled on only 616 of 2,490 projects, and 172 of those are 0.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "falcon_code",
+          "source_type": "STRING",
+          "target_column": "falcon_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Falcon reporting code, close to the vertical code (HEPS, MFG, PLSG, ML, CM, CMN, BI). Blank on 1,377 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_head_name",
+          "source_type": "STRING",
+          "target_column": "vertical_head_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the head of the vertical. Null on 1,377 projects with no vertical.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical_head_id",
+          "source_type": "INT",
+          "target_column": "vertical_head_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee ID of the vertical head. Null on 1,377 projects.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_email_address",
+          "source_type": "STRING",
+          "target_column": "customer_email_address",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer contact email. Contains personal data; empty on 2,279 projects and null on 3.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager_emp_code",
+          "source_type": "STRING",
+          "target_column": "project_manager_emp_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee code of the project manager (up to 6 digits), kept as text. Null on 5 projects.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "project_internal_id",
+          "source_type": "STRING",
+          "target_column": "project_internal_id",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Internal project identifier, almost always null or empty.",
+          "drop": true,
+          "decision_ids": [
+            "6ee0df7564034f208d04b0368666fb52"
+          ]
+        },
+        {
+          "source_column": "is_ns_project",
+          "source_type": "BOOLEAN",
+          "target_column": "is_ns_project",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "True when the project is flagged as an NS project (382 projects), false otherwise (2,107). Null on one project.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "master_customer",
+          "source_type": "STRING",
+          "target_column": "master_customer",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Parent (master) customer name grouping related customer codes. Null on 396 projects.",
+          "drop": false,
+          "decision_ids": []
+        }
+      ],
+      "business_key": [
+        "project_code"
+      ],
+      "decision_ids": [
+        "92e920ecdbaf412a80604c05cea9ff42",
+        "f5a71b1fbe664a2b9515581211a5996a",
+        "8730843a5497419fb24ad0f41a1f8bac",
+        "6ee0df7564034f208d04b0368666fb52"
+      ]
+    },
+    {
+      "source_table": "sap_timesheet_latest",
+      "target_table": "sap_timesheet_latest",
+      "comment": "SAP timesheet lines (2023-01-01 to 2025-06-30): one row per recorded time entry with employee, project, work package, hours, approval status and employee cost/rate figures. About 8% of lines are non-project time (leave/holiday) with project_code '#'. Repeated lines are kept and flagged, not removed.",
+      "row_rule": {
+        "action": "keep_all",
+        "key": [],
+        "order_by": [],
+        "column": null,
+        "values": []
+      },
+      "columns": [
+        {
+          "source_column": "id",
+          "source_type": "LONG",
+          "target_column": "timesheet_line_id",
+          "target_type": "LONG",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unique ID of the timesheet line (also unique together with counter_code).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "month_id",
+          "source_type": "INT",
+          "target_column": "month_id",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Calendar month number (1-12) of the timesheet.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_year",
+          "source_type": "INT",
+          "target_column": "timesheet_year",
+          "target_type": "INT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Calendar year of the timesheet (2023-2025).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "company_code",
+          "source_type": "STRING",
+          "target_column": "company_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP company code: 1710 or 1810 on project lines, '#' on non-project lines. One row has a stray backtick ('1710`').",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "counter_code",
+          "source_type": "STRING",
+          "target_column": "counter_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP time-recording counter number, unique per line, kept as text.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "counter_description",
+          "source_type": "STRING",
+          "target_column": "counter_description",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text description entered with the time record. Empty on about 319,000 lines and null on about 38,600; up to 336 characters.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "resource_gaid",
+          "source_type": "STRING",
+          "target_column": "resource_gaid",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee GA ID of the person who recorded the time, kept as text.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "resource_name",
+          "source_type": "STRING",
+          "target_column": "resource_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the employee who recorded the time. Contains personal data.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "personnel_number",
+          "source_type": "STRING",
+          "target_column": "personnel_number",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "SAP personnel number of the employee, kept as text.",
+          "drop": false,
+          "decision_ids": [
+            "f5a71b1fbe664a2b9515581211a5996a"
+          ]
+        },
+        {
+          "source_column": "manager_gaid",
+          "source_type": "STRING",
+          "target_column": "manager_gaid",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee GA ID of the approving manager. Numeric on project lines; may be a placeholder on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_manager",
+          "source_type": "STRING",
+          "target_column": "project_manager",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the manager responsible for the line's project or approval.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "billing_type",
+          "source_type": "STRING",
+          "target_column": "billing_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Whether the hours are Billable or Non-billable. Non-billable is spelled two ways ('Non-billable' 140,335 and 'Non-Billable' 33,617); treat as one value.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_status",
+          "source_type": "STRING",
+          "target_column": "timesheet_status",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Approval status: Approved, Released for approval, In Process, Approval denied, Cancelled, Changed after approval.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "rejection_reason",
+          "source_type": "STRING",
+          "target_column": "rejection_reason",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Reason given when a line was rejected. '#' (no reason) on 530,556 lines. The 'contact your supervisor' text appears in two encodings, one garbled.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "approval_date",
+          "source_type": "DATE",
+          "target_column": "approval_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the line was approved. 1900-01-01 on 96,258 lines is a placeholder meaning not yet approved.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "absent_type",
+          "source_type": "STRING",
+          "target_column": "absent_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Type of absence: Leave or Holiday for non-project lines, '#' on project work lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "cost_center",
+          "source_type": "STRING",
+          "target_column": "cost_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center of the employee's own project booking (10-digit text). '#' on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "profit_center",
+          "source_type": "STRING",
+          "target_column": "profit_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Profit center of the line (for example 17100101). '#' on the 41,628 non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_code",
+          "source_type": "STRING",
+          "target_column": "customer_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer code of the project. Text; mostly non-numeric codes.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "customer_name",
+          "source_type": "STRING",
+          "target_column": "customer_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Customer name of the project.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_code",
+          "source_type": "STRING",
+          "target_column": "project_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "unmatched_to_null",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": "sap_projects",
+            "parent_column": "project_code"
+          },
+          "comment": "SAP project code the time is booked to; joins to sap_projects.project_code. '#' (non-project leave/holiday time, 41,628 lines) has no matching project and becomes null so it maps to the Unknown member 'Non-project time (leave/holiday)'.",
+          "drop": false,
+          "decision_ids": [
+            "ee906c6532c14f9095377a906290fe1a"
+          ]
+        },
+        {
+          "source_column": "project_name",
+          "source_type": "STRING",
+          "target_column": "project_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the project the time is booked to.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_type",
+          "source_type": "STRING",
+          "target_column": "project_type",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Project category: C = customer project, I = internal project, '#' on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_start_date",
+          "source_type": "DATE",
+          "target_column": "project_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Start date of the project. Null on the 41,628 non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "project_end_date",
+          "source_type": "DATE",
+          "target_column": "project_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "End date of the project. Null on the 41,628 non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "receiver_cost_center",
+          "source_type": "STRING",
+          "target_column": "receiver_cost_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center that receives the time charge. It is '#' on all 489,429 project lines; only the 41,628 non-project lines (leave/holiday) hold real 10-digit cost centers (100 distinct values).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "sender_cost_center",
+          "source_type": "STRING",
+          "target_column": "sender_cost_center",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Cost center the time is charged from, normally the employee's home cost center (10-digit text). Numeric on project lines, '#' on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "time_unit",
+          "source_type": "STRING",
+          "target_column": "time_unit",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Unit of the recorded time. Always 'H' (hours).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "timesheet_date",
+          "source_type": "DATE",
+          "target_column": "timesheet_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the work was performed (2023-01-01 to 2025-06-30).",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_package_code",
+          "source_type": "STRING",
+          "target_column": "work_package_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Code of the work package (project work breakdown element) the time is booked to.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_package_name",
+          "source_type": "STRING",
+          "target_column": "work_package_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the work package.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_package_start_date",
+          "source_type": "DATE",
+          "target_column": "work_package_start_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Start date of the work package. Null on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_package_end_date",
+          "source_type": "DATE",
+          "target_column": "work_package_end_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "End date of the work package. Null on non-project lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_item_code",
+          "source_type": "STRING",
+          "target_column": "work_item_code",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Code of the work item (activity type) performed.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "work_item_name",
+          "source_type": "STRING",
+          "target_column": "work_item_name",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Name of the work item (activity type), 30 distinct values.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "task_notes",
+          "source_type": "STRING",
+          "target_column": "task_notes",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Free-text note on the task. Empty on about 319,000 lines; up to 48 characters.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "recorded_hours",
+          "source_type": "FLOAT",
+          "target_column": "recorded_hours",
+          "target_type": "FLOAT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Hours recorded on the line (0 to 22 per line). 1,711 lines have 0 hours.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "recorded_quantity",
+          "source_type": "FLOAT",
+          "target_column": "recorded_quantity",
+          "target_type": "FLOAT",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Recorded quantity in time_unit (hours). Equal to recorded_hours on every line, so redundant.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "is_active",
+          "source_type": "BYTE",
+          "target_column": "is_active",
+          "target_type": "BYTE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Active flag. Always 1, so it carries no information.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "created_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "created_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the line was created in SAP.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "modified_datetime",
+          "source_type": "TIMESTAMP_NTZ",
+          "target_column": "modified_datetime",
+          "target_type": "TIMESTAMP_NTZ",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "When the line was last modified in SAP.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "submitted_date",
+          "source_type": "DATE",
+          "target_column": "submitted_date",
+          "target_type": "DATE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Date the timesheet was submitted for approval. Null on 212,109 lines, mostly the 2023 lines.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "vertical",
+          "source_type": "STRING",
+          "target_column": "vertical",
+          "target_type": "STRING",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Vertical name recorded on the line (for example Payments and Loyalty). Mostly empty: null on 428,393 lines and blank on 19,186.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_hour_cost",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_hour_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee-level cost per hour used to value the line. Null on 180,320 lines; 22 distinct values. Currency is not stated in the source.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_hour_rate",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_hour_rate",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee-level billing rate per hour. Null on 180,320 lines; 18 distinct values. Currency is not stated in the source.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_cost",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee-level cost for the line (hourly cost applied to the hours). Null on 180,320 lines, 0 on 1,024.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_rate",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_rate",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "Employee-level billable amount for the line (hourly rate applied to the hours). Null on 180,320 lines, 0 on 1,024.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_hr_hour_cost",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_hr_hour_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "HR-sourced employee-level cost per hour (only 0, 3, 10, 17 or 22). Null on 412,027 lines, so mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": "emp_level_hr_cost",
+          "source_type": "DOUBLE",
+          "target_column": "emp_level_hr_cost",
+          "target_type": "DOUBLE",
+          "transform": {
+            "action": "copy",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "HR-sourced employee-level cost for the line. Null on 412,027 lines, so mostly empty.",
+          "drop": false,
+          "decision_ids": []
+        },
+        {
+          "source_column": null,
+          "source_type": null,
+          "target_column": "is_repeat_entry",
+          "target_type": "BOOLEAN",
+          "transform": {
+            "action": "duplicate_flag",
+            "to_type": null,
+            "formats": [],
+            "values": [],
+            "key": [
+              "month_id",
+              "timesheet_year",
+              "company_code",
+              "counter_description",
+              "resource_gaid",
+              "resource_name",
+              "personnel_number",
+              "manager_gaid",
+              "project_manager",
+              "billing_type",
+              "timesheet_status",
+              "rejection_reason",
+              "approval_date",
+              "absent_type",
+              "cost_center",
+              "profit_center",
+              "customer_code",
+              "customer_name",
+              "project_code",
+              "project_name",
+              "project_type",
+              "project_start_date",
+              "project_end_date",
+              "receiver_cost_center",
+              "sender_cost_center",
+              "time_unit",
+              "timesheet_date",
+              "work_package_code",
+              "work_package_name",
+              "work_package_start_date",
+              "work_package_end_date",
+              "work_item_code",
+              "work_item_name",
+              "task_notes",
+              "recorded_hours",
+              "recorded_quantity",
+              "is_active",
+              "created_datetime",
+              "modified_datetime",
+              "submitted_date",
+              "vertical",
+              "emp_level_hour_cost",
+              "emp_level_hour_rate",
+              "emp_level_cost",
+              "emp_level_rate",
+              "emp_level_hr_hour_cost",
+              "emp_level_hr_cost"
+            ],
+            "parent_table": null,
+            "parent_column": null
+          },
+          "comment": "True when the line has at least one other line with identical values in every column except id and counter_code. This flags every member of a repeat group, including the first copy: 4,326 lines in 1,974 groups, of which 2,352 are extra copies beyond the first. Lines are kept; possible double entries.",
+          "drop": false,
+          "decision_ids": [
+            "c04c510750a0434fadc5c80b1041bc58"
+          ]
+        }
+      ],
+      "business_key": [
+        "timesheet_line_id"
+      ],
+      "decision_ids": [
+        "ee906c6532c14f9095377a906290fe1a",
+        "c04c510750a0434fadc5c80b1041bc58",
+        "f5a71b1fbe664a2b9515581211a5996a"
+      ]
+    }
+  ],
+  "approved_at": "2026-12-03T23:16:39.019648+00:00"
+}
