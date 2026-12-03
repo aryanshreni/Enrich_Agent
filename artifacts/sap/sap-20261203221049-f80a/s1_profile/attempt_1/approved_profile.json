@@ -1,0 +1,221 @@
+{
+  "source_id": "sap",
+  "run_id": "sap-20261203221049-f80a",
+  "stage": 1,
+  "stage_run_id": "sap-20261203221049-f80a-s1-a1",
+  "approved_at": "2026-12-03T22:37:00.373104+00:00",
+  "decisions": [
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:orphan:timesheet_project_code",
+      "title": "How should timesheet lines with no matching project (project code '#') be handled?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "orphans_to_unknown",
+        "child_table": "sap_timesheet_latest",
+        "child_column": "project_code",
+        "parent_table": "sap_projects",
+        "parent_column": "project_code",
+        "values": [
+          "#"
+        ],
+        "unknown_member_label": "Non-project time (leave/holiday)",
+        "rows_affected": 41628
+      },
+      "finding_ids": [
+        "orphan:sap_timesheet_latest.project_code->sap_projects.project_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "ee906c6532c14f9095377a906290fe1a",
+      "reason": null
+    },
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:dedup:sap_timesheet_latest",
+      "title": "Are repeated timesheet lines real double entries, and should extra copies be removed?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "keep_all_and_flag",
+        "table": "sap_timesheet_latest",
+        "flag_column": "is_repeat_entry",
+        "group_by_columns": [
+          "month_id",
+          "timesheet_year",
+          "company_code",
+          "counter_description",
+          "resource_gaid",
+          "resource_name",
+          "personnel_number",
+          "manager_gaid",
+          "project_manager",
+          "billing_type",
+          "timesheet_status",
+          "rejection_reason",
+          "approval_date",
+          "absent_type",
+          "cost_center",
+          "profit_center",
+          "customer_code",
+          "customer_name",
+          "project_code",
+          "project_name",
+          "project_type",
+          "project_start_date",
+          "project_end_date",
+          "receiver_cost_center",
+          "sender_cost_center",
+          "time_unit",
+          "timesheet_date",
+          "work_package_code",
+          "work_package_name",
+          "work_package_start_date",
+          "work_package_end_date",
+          "work_item_code",
+          "work_item_name",
+          "task_notes",
+          "recorded_hours",
+          "recorded_quantity",
+          "is_active",
+          "created_datetime",
+          "modified_datetime",
+          "submitted_date",
+          "vertical",
+          "emp_level_hour_cost",
+          "emp_level_hour_rate",
+          "emp_level_cost",
+          "emp_level_rate",
+          "emp_level_hr_hour_cost",
+          "emp_level_hr_cost"
+        ],
+        "flag_rows": 2352,
+        "order_by": [
+          "id",
+          "counter_code"
+        ]
+      },
+      "finding_ids": [
+        "duprows:sap_timesheet_latest"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "c04c510750a0434fadc5c80b1041bc58",
+      "reason": null
+    },
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:codelabel:sap_projects_horizontal",
+      "title": "Which column should define a project's horizontal and sub-horizontal when codes and names disagree?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "sap_projects",
+        "replacements": [
+          {
+            "instead_of": "horizontal_code",
+            "use_column": "horizontal"
+          },
+          {
+            "instead_of": "sub_horizontal_code",
+            "use_column": "sub_horizontal"
+          }
+        ],
+        "blank_value_label": "Unassigned"
+      },
+      "finding_ids": [
+        "codelabel:sap_projects.horizontal_code",
+        "codelabel:sap_projects.sub_horizontal_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "92e920ecdbaf412a80604c05cea9ff42",
+      "reason": null
+    },
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:bulk:bulk:identifier_text_columns",
+      "title": "Keep six identifier-style columns as text: sap_projects.cost_center_code, profit_center_code, project_manager_emp_code and sap_timesheet_latest.counter_code, resource_gaid, personnel_number.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "keep_as_is",
+        "columns": [
+          {
+            "table": "sap_projects",
+            "column": "cost_center_code"
+          },
+          {
+            "table": "sap_projects",
+            "column": "profit_center_code"
+          },
+          {
+            "table": "sap_projects",
+            "column": "project_manager_emp_code"
+          },
+          {
+            "table": "sap_timesheet_latest",
+            "column": "counter_code"
+          },
+          {
+            "table": "sap_timesheet_latest",
+            "column": "resource_gaid"
+          },
+          {
+            "table": "sap_timesheet_latest",
+            "column": "personnel_number"
+          }
+        ],
+        "stored_as": "STRING"
+      },
+      "finding_ids": [
+        "numeric_like:sap_projects.cost_center_code",
+        "numeric_like:sap_projects.profit_center_code",
+        "numeric_like:sap_projects.project_manager_emp_code",
+        "numeric_like:sap_timesheet_latest.counter_code",
+        "numeric_like:sap_timesheet_latest.resource_gaid",
+        "numeric_like:sap_timesheet_latest.personnel_number"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "f5a71b1fbe664a2b9515581211a5996a",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:bulk:bulk:changedon_unix_cast",
+      "title": "Convert sap_projects.changedon_unix_format (text holding a Unix time in milliseconds) to a whole number.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "sap_projects",
+        "column": "changedon_unix_format",
+        "target_type": "BIGINT"
+      },
+      "finding_ids": [
+        "numeric_like:sap_projects.changedon_unix_format"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "8730843a5497419fb24ad0f41a1f8bac",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "sap-20261203221049-f80a-s1-a1:bulk:bulk:drop_project_internal_id",
+      "title": "Leave out sap_projects.project_internal_id from the modelled data.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "sap_projects",
+        "column": "project_internal_id"
+      },
+      "finding_ids": [
+        "null:sap_projects.project_internal_id",
+        "numeric_like:sap_projects.project_internal_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "6ee0df7564034f208d04b0368666fb52",
+      "reason": "bulk approval"
+    }
+  ]
+}
