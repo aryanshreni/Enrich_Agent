@@ -1,0 +1,590 @@
+{
+  "source_id": "netsuite",
+  "run_id": "netsuite-20261203221039-f52c",
+  "stage": 1,
+  "stage_run_id": "netsuite-20261203221039-f52c-s1-a3",
+  "approved_at": "2026-12-03T22:51:30.309390+00:00",
+  "decisions": [
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:drop:get_ns_employees.empty_columns",
+      "title": "Leave out two columns that are empty in every row of the employee table: `employment_status_code`, `employment_status`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "get_ns_employees",
+        "columns": [
+          "employment_status_code",
+          "employment_status"
+        ]
+      },
+      "finding_ids": [
+        "null:get_ns_employees.employment_status_code",
+        "null:get_ns_employees.employment_status"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "55967d225a0340d49e6aa298cfe9f786",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:cast:get_ns_customers.dates",
+      "title": "Store the two text date columns of the customer table as real timestamps: `customer_created_date`, `customer_last_modified_date`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "get_ns_customers",
+        "columns": [
+          {
+            "column": "customer_created_date",
+            "to_type": "TIMESTAMP"
+          },
+          {
+            "column": "customer_last_modified_date",
+            "to_type": "TIMESTAMP"
+          }
+        ]
+      },
+      "finding_ids": [
+        "date_like:get_ns_customers.customer_created_date",
+        "date_like:get_ns_customers.customer_last_modified_date"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "d06952631b284bfb86c9582e3c525c2e",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:dedup:ns_resource_allocation_bulk",
+      "title": "Should repeated, identical resource allocations be collapsed into one?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "dedupe_keep_one",
+        "table": "ns_resource_allocation_bulk",
+        "key_columns": [
+          "role_code",
+          "role",
+          "resource1_id",
+          "ns_resource_id",
+          "ns_project_id",
+          "ns_customer_id",
+          "ns_task_id",
+          "notes",
+          "request_by_resource_id",
+          "work_calendar_id",
+          "work_calendar",
+          "allocation_start_date",
+          "allocation_end_date",
+          "allocation_type_id",
+          "allocation_type",
+          "allocated_hours",
+          "allocated_unit_code",
+          "allocated_unit",
+          "unit_rate",
+          "standard_cost",
+          "resource_role_id",
+          "resource_role",
+          "resource_percent",
+          "wbs_unit_price",
+          "billing_item_id",
+          "billing_item",
+          "allocation_last_modified_date",
+          "created_datetime",
+          "modified_datetime",
+          "api_date"
+        ],
+        "keep": "lowest allocation_id",
+        "rows_removed": 53,
+        "rows_after": 31596
+      },
+      "finding_ids": [
+        "duprows:ns_resource_allocation_bulk"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "d58e1d2128bc480fb3c4e5af5f0b72b5",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:sentinel:ns_timesheet.ns_project_id",
+      "title": "What should happen to the 4 timesheet lines whose project is 0?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "placeholder_to_unknown",
+        "table": "ns_timesheet",
+        "column": "ns_project_id",
+        "placeholder_values": [
+          0
+        ],
+        "parent_table": "get_ns_projects",
+        "parent_column": "project_id",
+        "affected_rows": 4
+      },
+      "finding_ids": [
+        "sentinel:ns_timesheet.ns_project_id->get_ns_projects.project_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "2c2ec47ad88e4d24bd5ed16e919297b6",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:dedup:get_ns_customers",
+      "title": "Are the four California State University customer records duplicates that should be merged?",
+      "risk_tier": "medium",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_as_row_key",
+        "table": "get_ns_customers",
+        "columns": [
+          "customer_id"
+        ]
+      },
+      "finding_ids": [
+        "duprows:get_ns_customers"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "3b30dbb73535464d8a03d1e6a6de549f",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:dupkey:ns_timesheet.record_id",
+      "title": "Two timesheet lines share the same record number. Are they one entry or two?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_as_row_key",
+        "table": "ns_timesheet",
+        "columns": [
+          "id"
+        ]
+      },
+      "finding_ids": [
+        "dupkey:ns_timesheet.record_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "6fbaf45340d243ea8318b3044c9688fd",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:sentinel:ns_task_id",
+      "title": "What should happen to timesheet and allocation lines whose task is 0?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "placeholder_to_unknown",
+        "targets": [
+          {
+            "table": "ns_timesheet",
+            "column": "ns_task_id",
+            "placeholder_values": [
+              0
+            ],
+            "affected_rows": 158
+          },
+          {
+            "table": "ns_resource_allocation_bulk",
+            "column": "ns_task_id",
+            "placeholder_values": [
+              0
+            ],
+            "affected_rows": 1
+          }
+        ],
+        "parent_table": "ns_project_tasks",
+        "parent_column": "task_id"
+      },
+      "finding_ids": [
+        "sentinel:ns_timesheet.ns_task_id->ns_project_tasks.task_id",
+        "sentinel:ns_resource_allocation_bulk.ns_task_id->ns_project_tasks.task_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "7c8b1311ebf04908a1d24f18df1228d4",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:clock:ns_timesheet.timesheet_hours_new",
+      "title": "Is `timesheet_hours_new` in hours and minutes, and which hours column should reports use?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_other_column",
+        "table": "ns_timesheet",
+        "from_column": "timesheet_hours_new",
+        "use_column": "duration_decimal",
+        "new_measure_name": "hours"
+      },
+      "finding_ids": [
+        "clock:ns_timesheet.timesheet_hours_new"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "6bcbb1ead2be4cb5b297886f9439e83c",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:dupkey:get_ns_projects.project_code",
+      "title": "Six project codes appear twice. Should both records of each code be kept?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "use_as_row_key",
+        "table": "get_ns_projects",
+        "columns": [
+          "project_id"
+        ]
+      },
+      "finding_ids": [
+        "dupkey:get_ns_projects.project_code"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "d75590e8c43c4effbf757e85f78cc372",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:sentinel:ns_resource_allocation_bulk.ns_customer_id",
+      "title": "What should happen to the 1,445 allocations whose customer is 0?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "placeholder_to_unknown",
+        "table": "ns_resource_allocation_bulk",
+        "column": "ns_customer_id",
+        "placeholder_values": [
+          0
+        ],
+        "parent_table": "get_ns_customers",
+        "parent_column": "customer_id",
+        "affected_rows": 1445
+      },
+      "finding_ids": [
+        "sentinel:ns_resource_allocation_bulk.ns_customer_id->get_ns_customers.customer_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "9c7b7ea070644b0f927899cd082a7c24",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:orphan:ns_project_tasks.ns_project_id",
+      "title": "What should happen to 13 project tasks whose project is not in the project list?",
+      "risk_tier": "high",
+      "action": "choose",
+      "option_id": "A",
+      "payload": {
+        "action": "orphans_to_unknown",
+        "table": "ns_project_tasks",
+        "column": "ns_project_id",
+        "parent_table": "get_ns_projects",
+        "parent_column": "project_id",
+        "orphan_values": [
+          2357,
+          13266,
+          15108,
+          15111,
+          20696
+        ],
+        "affected_rows": 13
+      },
+      "finding_ids": [
+        "orphan:ns_project_tasks.ns_project_id->get_ns_projects.project_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "052a10dc8e224b57b1bb9647dca07432",
+      "reason": null
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:cast:ns_project_tasks.numbers",
+      "title": "Store seven text columns of the task table as numbers: `planned_work`, `actual_work`, `allocated_work`, `remaining_work`, `calculated_work`, `tf_planned_work`, `milestone_amount`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "ns_project_tasks",
+        "columns": [
+          {
+            "column": "planned_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "actual_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "allocated_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "remaining_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "calculated_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "tf_planned_work",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "milestone_amount",
+            "to_type": "DECIMAL"
+          }
+        ]
+      },
+      "finding_ids": [
+        "numeric_like:ns_project_tasks.planned_work",
+        "numeric_like:ns_project_tasks.actual_work",
+        "numeric_like:ns_project_tasks.allocated_work",
+        "numeric_like:ns_project_tasks.remaining_work",
+        "numeric_like:ns_project_tasks.calculated_work",
+        "numeric_like:ns_project_tasks.tf_planned_work",
+        "numeric_like:ns_project_tasks.milestone_amount"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "0589cf5a4fb84c0ba3ae46e571d1707c",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:cast:ns_resource_allocation_bulk.numbers",
+      "title": "Store six text columns of the allocation table as numbers: `role_code`, `allocated_hours`, `unit_rate`, `standard_cost`, `wbs_unit_price`, `billing_item_id`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "ns_resource_allocation_bulk",
+        "columns": [
+          {
+            "column": "role_code",
+            "to_type": "INT"
+          },
+          {
+            "column": "allocated_hours",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "unit_rate",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "standard_cost",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "wbs_unit_price",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "billing_item_id",
+            "to_type": "INT"
+          }
+        ]
+      },
+      "finding_ids": [
+        "numeric_like:ns_resource_allocation_bulk.role_code",
+        "numeric_like:ns_resource_allocation_bulk.allocated_hours",
+        "numeric_like:ns_resource_allocation_bulk.unit_rate",
+        "numeric_like:ns_resource_allocation_bulk.standard_cost",
+        "numeric_like:ns_resource_allocation_bulk.wbs_unit_price",
+        "numeric_like:ns_resource_allocation_bulk.billing_item_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "d66e6bb7cc9d482faf327a4ae7217202",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:join:clean_relationships",
+      "title": "Join three pairs of columns in the model: project to customer, allocation to project, timesheet to employee.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "confirm_relationship",
+        "relationships": [
+          {
+            "child_table": "get_ns_projects",
+            "child_column": "customer_id",
+            "parent_table": "get_ns_customers",
+            "parent_column": "customer_id"
+          },
+          {
+            "child_table": "ns_resource_allocation_bulk",
+            "child_column": "ns_project_id",
+            "parent_table": "get_ns_projects",
+            "parent_column": "project_id"
+          },
+          {
+            "child_table": "ns_timesheet",
+            "child_column": "ns_employee_id",
+            "parent_table": "get_ns_employees",
+            "parent_column": "ns_employee_id"
+          }
+        ]
+      },
+      "finding_ids": [
+        "join:get_ns_projects.customer_id->get_ns_customers.customer_id",
+        "join:ns_resource_allocation_bulk.ns_project_id->get_ns_projects.project_id",
+        "join:ns_timesheet.ns_employee_id->get_ns_employees.ns_employee_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "beaebf48d40a4c098cc73288e337db72",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:cast:get_ns_projects.numbers",
+      "title": "Store four text columns of the project table as numbers: `project_total_value`, `project_total_cost`, `project_contract_margin`, `project_remaining_time`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "get_ns_projects",
+        "columns": [
+          {
+            "column": "project_total_value",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "project_total_cost",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "project_contract_margin",
+            "to_type": "DECIMAL"
+          },
+          {
+            "column": "project_remaining_time",
+            "to_type": "DECIMAL"
+          }
+        ]
+      },
+      "finding_ids": [
+        "numeric_like:get_ns_projects.project_total_value",
+        "numeric_like:get_ns_projects.project_total_cost",
+        "numeric_like:get_ns_projects.project_contract_margin",
+        "numeric_like:get_ns_projects.project_remaining_time"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "3542e38f4400421d952d0afe913348d4",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:drop:get_ns_projects.empty_columns",
+      "title": "Leave out five columns that are empty in every row of the project table: `customer_code`, `last_modified_datetime1`, `ns_entity_id`, `entity_status`, `project_actual_time`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "get_ns_projects",
+        "columns": [
+          "customer_code",
+          "last_modified_datetime1",
+          "ns_entity_id",
+          "entity_status",
+          "project_actual_time"
+        ]
+      },
+      "finding_ids": [
+        "null:get_ns_projects.customer_code",
+        "null:get_ns_projects.last_modified_datetime1",
+        "null:get_ns_projects.ns_entity_id",
+        "null:get_ns_projects.entity_status",
+        "null:get_ns_projects.project_actual_time"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "27eac02da8964de19803c894b00d3561",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:nolink:record_id",
+      "title": "Do not join `record_id` of the allocation table with `record_id` of the timesheet table.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "reject_relationship",
+        "relationships": [
+          {
+            "child_table": "ns_resource_allocation_bulk",
+            "child_column": "record_id",
+            "parent_table": "ns_timesheet",
+            "parent_column": "record_id"
+          },
+          {
+            "child_table": "ns_timesheet",
+            "child_column": "record_id",
+            "parent_table": "ns_resource_allocation_bulk",
+            "parent_column": "record_id"
+          }
+        ]
+      },
+      "finding_ids": [
+        "nolink:ns_resource_allocation_bulk.record_id->ns_timesheet.record_id",
+        "nolink:ns_timesheet.record_id->ns_resource_allocation_bulk.record_id"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "c8ef0071272c45438660e945750f9931",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:cast:get_ns_projects.dates",
+      "title": "Store the two text date columns of the project table as real timestamps: `project_created_date`, `project_last_modified_date`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "cast_type",
+        "table": "get_ns_projects",
+        "columns": [
+          {
+            "column": "project_created_date",
+            "to_type": "TIMESTAMP"
+          },
+          {
+            "column": "project_last_modified_date",
+            "to_type": "TIMESTAMP"
+          }
+        ]
+      },
+      "finding_ids": [
+        "date_like:get_ns_projects.project_created_date",
+        "date_like:get_ns_projects.project_last_modified_date"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "4efbe85e914e4b02b64601dbd1d7ae61",
+      "reason": "bulk approval"
+    },
+    {
+      "card_id": "netsuite-20261203221039-f52c-s1-a3:bulk:drop:ns_resource_allocation_bulk.empty_columns",
+      "title": "Leave out two columns that are empty in every row of the allocation table: `allocated_unit_code`, `allocated_unit`.",
+      "risk_tier": "low",
+      "action": "approve",
+      "option_id": null,
+      "payload": {
+        "action": "drop_column",
+        "table": "ns_resource_allocation_bulk",
+        "columns": [
+          "allocated_unit_code",
+          "allocated_unit"
+        ]
+      },
+      "finding_ids": [
+        "null:ns_resource_allocation_bulk.allocated_unit_code",
+        "null:ns_resource_allocation_bulk.allocated_unit"
+      ],
+      "reviewer": "senthil.raja@thoughtfocus.com",
+      "decision_id": "eb19811362974484961cac4e6b941778",
+      "reason": "bulk approval"
+    }
+  ]
+}
