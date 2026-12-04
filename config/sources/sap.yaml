@@ -1,0 +1,20 @@
+# SAP test source. Registration input only: what a user would type in the registration form.
+# No modelling hints; the agents must find keys, duplicates and sentinels.
+source_id: sap
+raw_location: { catalog: thoughtfocus_nsk, schema: tf_gpt_keka_ns_raw_daily }
+target_location: { catalog: semantic_builder_poc, silver_schema: sap_silver, gold_schema: gold, metric_view_schema: metric_views }
+description: >
+  SAP delivery data for a professional services company: SAP project master (billing types,
+  verticals, cost and profit centers, contract value) and SAP timesheet lines with recorded hours,
+  approval status, and employee cost and rate figures. Used for delivery and utilization reporting.
+domain_label: professional_services
+scope:
+  include_tables: ["sap_*"]
+  exclude_tables: []
+seed_questions: []
+glossary:
+  source: none
+reviewers:
+  data_engineer: senthil.raja@thoughtfocus.com
+  data_owner: senthil.raja@thoughtfocus.com
+  analyst: senthil.raja@thoughtfocus.com

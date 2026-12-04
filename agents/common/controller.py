@@ -42,7 +42,10 @@ TRANSITIONS: dict[str, set[str]] = {
 }
 OPEN_CARD_STATES = {"open", "deferred"}
 # Stages whose gate needs a Validator report (stage outputs the Validator knows how to check).
-VALIDATED_STAGES = {1, 2}
+VALIDATED_STAGES = {1, 2, 3, 4, 5, 6, 7, 8}
+# Stages that run on a suite (a group of sources) instead of a single source run.
+SUITE_STAGES = {4, 5, 6, 7, 8}
+SUITE_FIRST_STAGE = 4
 MAX_AUTO_REDRAFTS = 2
 VALIDATOR_PREFIX = "[validator]"
 EXECUTE_CHECK_FAILED = "[validator] execute output failed reconciliation"
@@ -68,13 +71,29 @@ def latest_by_stage(stage_runs: list[dict[str, Any]]) -> dict[int, dict[str, Any
     return latest
 
 
-def next_stage_allowed(stage: int, stage_runs: list[dict[str, Any]]) -> tuple[bool, str]:
+def next_stage_allowed(stage: int, stage_runs: list[dict[str, Any]],
+                       member_stage_runs: dict[str, list[dict[str, Any]]] | None = None) -> tuple[bool, str]:
+    """member_stage_runs is set for a suite run: {member run_id: its stage runs}. A suite run starts at
+    SUITE_FIRST_STAGE once every member run has finished the stage before it."""
     if stage not in STAGES:
         return False, f"unknown stage {stage}"
     latest = latest_by_stage(stage_runs)
     cur = latest.get(stage)
     if cur is not None and cur["status"] in IN_FLIGHT:
         return False, f"stage {stage} is already {cur['status']} (reject or finish it first)"
+    if member_stage_runs is not None:
+        if stage not in SUITE_STAGES:
+            return False, f"stage {stage} ({STAGES[stage]}) runs per source, not on a suite"
+        if stage == SUITE_FIRST_STAGE:
+            if not member_stage_runs:
+                return False, "the suite has no member runs"
+            for rid, runs in member_stage_runs.items():
+                prev = latest_by_stage(runs).get(stage - 1)
+                if prev is None or prev["status"] != "done":
+                    return False, f"member run {rid}: stage {stage - 1} ({STAGES[stage - 1]}) must be done first"
+            return True, ""
+    elif stage in SUITE_STAGES:
+        return False, f"stage {stage} ({STAGES[stage]}) runs on a suite; start it on the suite run"
     if stage == 1:
         return True, ""
     prev = latest.get(stage - 1)
@@ -138,11 +157,22 @@ class Controller:
     def stage_runs(self, run_id: str) -> list[dict[str, Any]]:
         return self.store.select("stage_runs", {"run_id": run_id})
 
+    def member_stage_runs(self, run_id: str) -> dict[str, list[dict[str, Any]]] | None:
+        """{member run_id: stage runs} when run_id belongs to a suite source, else None."""
+        from agents.common.suite import is_suite_config, load_suite_config
+
+        run = self.store.get("runs", run_id)
+        src = self.store.get("sources", run["source_id"]) if run else None
+        if not src or not is_suite_config(src.get("config_yaml")):
+            return None
+        suite = load_suite_config(src["config_yaml"])
+        return {m.run_id: self.stage_runs(m.run_id) for m in suite.members}
+
     # ---- stage runs ----------------------------------------------------------------------------
     def start_stage(self, run_id: str, stage: int) -> dict[str, Any]:
         """Create a new pending attempt (the stage runner job moves it to drafting)."""
         runs = self.stage_runs(run_id)
-        ok, why = next_stage_allowed(stage, runs)
+        ok, why = next_stage_allowed(stage, runs, self.member_stage_runs(run_id))
         if not ok:
             raise TransitionError(why)
         attempt = 1 + max((r["attempt"] for r in runs if r["stage"] == stage), default=0)

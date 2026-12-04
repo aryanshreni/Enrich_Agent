@@ -16,7 +16,7 @@ from agents.common.controller import (STAGES, VALIDATED_STAGES, Controller, Tran
                                      validation_blocker)
 from agents.common.store import now
 
-IMPLEMENTED_STAGES = {1, 2}
+IMPLEMENTED_STAGES = {1, 2, 3}
 ROLES = ("data_engineer", "data_owner", "analyst")
 CARD_ACTIONS = {"choose", "defer"}   # high / medium cards
 BULK_ACTIONS = {"approve", "defer"}   # low-risk bulk items
@@ -24,6 +24,9 @@ BULK_ACTIONS = {"approve", "defer"}   # low-risk bulk items
 
 class ReviewError(ValueError):
     pass
+
+
+from agents.common.config import SHARED_GOLD_SCHEMA, SHARED_METRIC_VIEW_SCHEMA  # noqa: E402
 
 
 def build_config_yaml(form: dict[str, Any]) -> str:
@@ -34,7 +37,8 @@ def build_config_yaml(form: dict[str, Any]) -> str:
         "raw_location": {"catalog": form["raw_catalog"].strip(), "schema": form["raw_schema"].strip()},
         "target_location": {"catalog": form["target_catalog"].strip(),
                             "silver_schema": f"{form['source_id'].strip()}_silver",
-                            "gold_schema": f"{form['source_id'].strip()}_gold"},
+                            "gold_schema": SHARED_GOLD_SCHEMA,
+                            "metric_view_schema": SHARED_METRIC_VIEW_SCHEMA},
         "description": form["description"].strip(),
         "domain_label": (form.get("domain_label") or "").strip() or None,
         "scope": {"include_tables": lines(form.get("include_tables")) or ["*"],

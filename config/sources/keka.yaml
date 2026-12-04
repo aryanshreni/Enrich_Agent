@@ -2,7 +2,7 @@
 # No modelling hints; the agents must find keys, codes, placeholders and relationships.
 source_id: keka
 raw_location: { catalog: thoughtfocus_nsk, schema: tf_gpt_keka_ns_raw_daily }
-target_location: { catalog: semantic_builder_poc, silver_schema: keka_silver, gold_schema: keka_gold }
+target_location: { catalog: semantic_builder_poc, silver_schema: keka_silver, gold_schema: gold, metric_view_schema: metric_views }
 description: >
   Keka HR exports for a professional services company: employees (profile, organisation, managers,
   employment and exit status), skills, departments, groups, locations, job titles, holiday calendars,
@@ -10,7 +10,7 @@ description: >
   leave reporting.
 domain_label: hr
 scope:
-  include_tables: ["keka_*"]
+  include_tables: ["keka_*", "employees_timesheet_history"]
   exclude_tables: []
 seed_questions:
   - How many employees joined and left each month?

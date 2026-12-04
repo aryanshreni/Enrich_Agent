@@ -1,0 +1,87 @@
+# HELD OUT. Cross-source key-overlap and role-candidate baseline for the suite (netsuite, keka, sap).
+# Read only by the Stage 4 Validator as known-answer targets; never by stage agents or prompts.
+# Measured 2026-12-04 on semantic_builder_poc.<source>_silver (distinct trimmed non-empty values).
+measured_at: 2026-12-04
+entity_overlap:   # left distinct values found in right; pct = matched / left distinct
+  employee:
+    - {left: sap.sap_timesheet_latest.resource_gaid, left_n: 1551, right: keka.employees.emp_code, matched: 1366, pct: 88.1}
+    - {left: sap.sap_timesheet_latest.resource_gaid, left_n: 1551, right: netsuite.employees.employee_code, matched: 977, pct: 63.0}
+    - {left: sap.sap_timesheet_latest.personnel_number, left_n: 1552, right: keka.employees.emp_code, matched: 0, pct: 0.0}
+    - {left: sap.sap_timesheet_latest.personnel_number, left_n: 1552, right: netsuite.employees.employee_code, matched: 0, pct: 0.0}
+    - {left: sap.sap_timesheet_latest.manager_gaid, left_n: 112, right: keka.employees.emp_code, matched: 103, pct: 92.0}
+    - {left: sap.sap_projects.project_manager_emp_code, left_n: 160, right: keka.employees.emp_code, matched: 123, pct: 76.9}
+    - {left: netsuite.employees.employee_code, left_n: 3706, right: keka.employees.emp_code, matched: 3673, pct: 99.1}
+    - {left: keka.timesheet_history.emp_code, left_n: 3109, right: keka.employees.emp_code, matched: 3109, pct: 100.0}
+    - {left: sap.sap_timesheet_latest.resource_gaid, left_n: 1551, right: keka.employees.attendance_number, matched: 862, pct: 55.6}
+  employee_match_name_check:   # matched id pairs whose first or full name also agrees
+    sap_resource_gaid_to_keka: {pairs: 1376, name_agrees: 1325}
+    netsuite_employee_code_to_keka: {pairs: 3673, name_agrees: 3641}
+  project:
+    - {left: sap.sap_timesheet_latest.project_code, left_n: 701, right: sap.sap_projects.project_code, matched: 701, pct: 100.0}
+    - {left: sap.sap_projects.project_code, left_n: 2490, right: netsuite.projects.project_code, matched: 396, pct: 15.9}
+    - {left: keka.timesheet_history.project_code, left_n: 357, right: netsuite.projects.project_code, matched: 356, pct: 99.7}
+    - {left: keka.timesheet_history.project_code, left_n: 357, right: sap.sap_projects.project_code, matched: 177, pct: 49.6}
+  customer:
+    - {left: sap.sap_projects.customer_code, left_n: 298, right: netsuite.customers.customer_code, matched: 55, pct: 18.5}
+    - {left: sap.sap_projects.customer_name_lower, left_n: 298, right: netsuite.customers.customer_name_lower, matched: 119, pct: 39.9}
+    - {left: keka.timesheet_history.customer_code, left_n: 124, right: netsuite.customers.customer_code, matched: 124, pct: 100.0}
+    - {left: keka.timesheet_history.customer_code, left_n: 124, right: sap.sap_projects.customer_code, matched: 29, pct: 23.4}
+expected_findings:   # what a correct Stage 4 draft should surface (structure, not exact wording)
+  - keka emp_code is the strongest shared employee key (netsuite employee_code 99.1%, sap resource_gaid 88.1%); sap personnel_number is NOT a shared key (0%).
+  - project codes are shared between netsuite and keka timesheet history (99.7%) but only partly with sap (15.9% of sap projects).
+  - customer codes overlap weakly between sap and netsuite (18.5%); names overlap 39.9%, so a shared customer dimension needs reviewer judgement.
+  - sap has TWO person id spaces. personnel_number space is used by sap_projects.project_manager_id (97 of 162 non-zero ids found) and project_accountant_id (6 of 14); GA id space (= keka emp_code) is used by resource_gaid, vertical_head_id (3 of 7 in resource_gaid, 6 of 7 in keka emp_code) and project_manager_emp_code (97 of 160 in resource_gaid, 123 of 160 in keka). Every timesheet line carries both resource_gaid and personnel_number, so a crosswalk exists. A correct Stage 4 draft resolves person roles through the right key space (measured 2026-12-04, ids 0 excluded).
+person_role_candidates:   # row-level: null pct and match pct of non-null values against the person dimension key
+  - {table: sap.sap_timesheet_latest, column: resource_gaid, dim: keka.employees.emp_code, rows: 531057, null_pct: 0.0, match_pct: 95.7}
+  - {table: sap.sap_timesheet_latest, column: manager_gaid, dim: keka.employees.emp_code, rows: 531057, null_pct: 0.0, match_pct: 90.7}
+  - {table: sap.sap_projects, column: project_manager_emp_code, dim: keka.employees.emp_code, rows: 2490, null_pct: 0.2, match_pct: 91.9}
+  - {table: netsuite.timesheets, column: employee_id, dim: netsuite.employees.employee_id, rows: 421587, null_pct: 0.0, match_pct: 100.0}
+  - {table: netsuite.timesheets, column: manager_employee_id, dim: netsuite.employees.employee_id, rows: 421587, null_pct: 0.0, match_pct: 93.5}
+  - {table: netsuite.resource_allocations, column: employee_id, dim: netsuite.employees.employee_id, rows: 31649, null_pct: 0.0, match_pct: 100.0}
+  - {table: netsuite.resource_allocations, column: requested_by_employee_id, dim: netsuite.employees.employee_id, rows: 31649, null_pct: 0.0, match_pct: 100.0}
+  - {table: netsuite.projects, column: project_manager_id, dim: netsuite.employees.employee_id, rows: 670, null_pct: 0.7, match_pct: 100.0}
+  - {table: netsuite.projects, column: project_delivery_head_id, dim: netsuite.employees.employee_id, rows: 670, null_pct: 5.4, match_pct: 100.0}
+  - {table: netsuite.projects, column: project_vertical_head_id, dim: netsuite.employees.employee_id, rows: 670, null_pct: 4.9, match_pct: 100.0}
+  - {table: netsuite.employees, column: supervisor_id, dim: netsuite.employees.employee_id, rows: 3706, null_pct: 0.0, match_pct: 98.7}
+  - {table: keka.employees, column: reporting_manager_emp_code, dim: keka.employees.emp_code, rows: 4881, null_pct: 7.4, match_pct: 100.0}
+  - {table: keka.employees, column: hrbp_emp_code, dim: keka.employees.emp_code, rows: 4881, null_pct: 1.6, match_pct: 3.3, note: NOT a resolving role (values do not match emp_code)}
+  - {table: keka.employees, column: pmo_emp_code, dim: keka.employees.emp_code, rows: 4881, null_pct: 97.7, match_pct: 100.0}
+  - {table: keka.leave_requests, column: emp_code, dim: keka.employees.emp_code, rows: 19526, null_pct: 0.0, match_pct: 100.0}
+  - {table: keka.timesheet_history, column: emp_code, dim: keka.employees.emp_code, rows: 695832, null_pct: 0.0, match_pct: 100.0}
+  - {table: keka.timesheet_history, column: reporting_manager_emp_code, dim: keka.employees.emp_code, rows: 695832, null_pct: 0.2, match_pct: 100.0}
+date_role_candidates:   # null pct, min, max, rows with year < 1990 or > 2035
+  sap.sap_timesheet_latest:
+    timesheet_date: {null_pct: 0.0, min: 2023-01-01, max: 2025-06-30, out_of_range: 0}
+    approval_date: {null_pct: 0.0, min: 1900-01-01, max: 2025-07-18, out_of_range: 96258, note: 1900-01-01 placeholder must map to the unknown date member}
+    submitted_date: {null_pct: 39.9, min: 2023-12-14, max: 2025-07-18, out_of_range: 0}
+    created_datetime: {null_pct: 0.0, min: 2023-02-08, max: 2025-07-23, out_of_range: 0}
+    project_start_date: {null_pct: 7.8, min: 2016-08-01, max: 2025-06-16}
+    project_end_date: {null_pct: 7.8, min: 2023-01-05, max: 2029-05-14}
+    work_package_start_date: {null_pct: 7.8, min: 2016-08-01, max: 2025-06-16}
+    work_package_end_date: {null_pct: 7.8, min: 2023-01-04, max: 2029-05-14}
+  netsuite.timesheets:
+    timesheet_date: {null_pct: 0.0, min: 2025-03-25, max: 2026-12-31, out_of_range: 0}
+    timesheet_created_date: {null_pct: 0.0, min: 1997-01-01, max: 2026-12-03, note: 1997-01-01 looks like a default}
+  netsuite.resource_allocations:
+    allocation_start_date: {null_pct: 0.0, min: 2018-01-10, max: 2026-12-02}
+    allocation_end_date: {null_pct: 0.0, min: 2025-01-31, max: 2030-12-31}
+  netsuite.employees:
+    hire_date: {null_pct: 0.0, min: 1997-01-01, max: 2026-12-02}
+    release_date: {null_pct: 0.0, min: 1901-01-01, max: 2033-12-31, out_of_range: 41}
+  keka.employees:
+    hire_date: {null_pct: 0.0, min: 2004-01-01, max: 2026-12-02}
+    exit_date: {null_pct: 49.5, min: 2021-01-04, max: 2027-01-14}
+    resignation_submitted_date: {null_pct: 50.9, min: 2026-01-19, max: 2026-12-01}
+    probation_end_date: {null_pct: 1.8, min: 2004-01-08, max: 2027-05-29}
+    date_of_birth: {out_of_range: 4881, note: all 1901-01-01 placeholder; not a usable role}
+    marriage_date: {out_of_range: 4881, note: all 1901-01-01 placeholder; not a usable role}
+  keka.leave_requests:
+    from_date: {null_pct: 0.0, min: 2025-07-14, max: 2026-12-31}
+    to_date: {null_pct: 0.0, min: 2026-01-02, max: 2027-05-30}
+    leave_requested_at: {null_pct: 0.0, min: 2026-01-16, max: 2026-11-18}
+    last_action_taken_at: {null_pct: 0.0, min: 2026-01-20, max: 2026-11-18}
+  keka.timesheet_history:
+    calendar_date: {null_pct: 0.0, min: 2025-10-13, max: 2026-10-31}
+    week_start_date: {null_pct: 0.0, min: 2025-10-13, max: 2026-10-26}
+    week_end_date: {null_pct: 0.0, min: 2025-10-19, max: 2026-11-01}
+date_dimension_span_needed: {min: 2004-01-01, max: 2035-12-31, note: earliest non-placeholder date seen is keka hire_date 2004-01-01 (sap project start 2016-06-23); 1900-01-01, 1901-01-01 and 1997-01-01 look like defaults and are a reviewer decision (unknown member or keep)}

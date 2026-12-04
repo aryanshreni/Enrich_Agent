@@ -64,8 +64,10 @@ def test_start_run_launches_draft_and_blocks_double_start(env):
         s.start_stage(run_id, 1)  # awaiting_review: reject first
     with pytest.raises(TransitionError):
         s.start_stage(run_id, 2)  # stage 1 not done yet
+    with pytest.raises(TransitionError):
+        s.start_stage(run_id, 3)  # implemented, but stage 2 is not done
     with pytest.raises(ReviewError):
-        s.start_stage(run_id, 3)  # not implemented yet
+        s.start_stage(run_id, 4)  # not implemented yet
     assert [a["kind"] for a in s.next_actions(run_id)] == ["review"]
 
 

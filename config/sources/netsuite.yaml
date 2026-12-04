@@ -2,7 +2,7 @@
 # registration form. No modelling hints; the agents must find keys, duplicates and sentinels.
 source_id: netsuite
 raw_location: { catalog: thoughtfocus_nsk, schema: tf_gpt_keka_ns_raw_daily }
-target_location: { catalog: semantic_builder_poc, silver_schema: netsuite_silver, gold_schema: netsuite_gold }
+target_location: { catalog: semantic_builder_poc, silver_schema: netsuite_silver, gold_schema: gold, metric_view_schema: metric_views }
 description: >
   NetSuite ERP exports for a professional services company: customers, employees, projects,
   project tasks, resource allocations and timesheets. Used for delivery, utilization and

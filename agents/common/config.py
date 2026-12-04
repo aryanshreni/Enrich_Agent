@@ -31,12 +31,20 @@ class RawLocation(BaseModel):
         return f"{self.catalog}.{self.schema_}"
 
 
+# Gold and metric views are shared by every source (one gold schema, one metric view schema);
+# silver stays per source. Facts, dimensions and role views live in gold; metric views live in
+# their own schema and reference gold tables by fully qualified name.
+SHARED_GOLD_SCHEMA = "gold"
+SHARED_METRIC_VIEW_SCHEMA = "metric_views"
+
+
 class TargetLocation(BaseModel):
     catalog: str
     silver_schema: str
-    gold_schema: str
+    gold_schema: str = SHARED_GOLD_SCHEMA
+    metric_view_schema: str = SHARED_METRIC_VIEW_SCHEMA
 
-    @field_validator("catalog", "silver_schema", "gold_schema")
+    @field_validator("catalog", "silver_schema", "gold_schema", "metric_view_schema")
     @classmethod
     def _check_ident(cls, v: str) -> str:
         return _ident(v)
@@ -88,9 +96,11 @@ class SourceConfig(BaseModel):
     @model_validator(mode="after")
     def _not_raw(self) -> "SourceConfig":
         t = self.target_location
-        if (t.catalog, t.silver_schema) == (self.raw_location.catalog, self.raw_location.schema_) or (
-            t.catalog, t.gold_schema) == (self.raw_location.catalog, self.raw_location.schema_):
+        raw = (self.raw_location.catalog, self.raw_location.schema_)
+        if raw in {(t.catalog, t.silver_schema), (t.catalog, t.gold_schema), (t.catalog, t.metric_view_schema)}:
             raise ValueError("target schemas must differ from the raw schema (raw is read-only)")
+        if len({t.silver_schema, t.gold_schema, t.metric_view_schema}) != 3:
+            raise ValueError("silver, gold and metric view schemas must be three different schemas")
         return self
 
 

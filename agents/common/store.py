@@ -47,14 +47,28 @@ def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# Array columns whose elements are not strings (everything else array-typed is array<string>).
+ARRAY_TYPES: dict[str, str] = {
+    "column_mappings": "array<struct<table_name:string,column_name:string>>",
+}
+
+
 def _ph(col: str, value: Any) -> str:
     """Placeholder for a bound value. The SQL connector binds Python lists as an empty array, so
     lists travel as JSON text and are parsed on the warehouse."""
-    return f"from_json(:{col}, 'array<string>')" if isinstance(value, (list, tuple)) else f":{col}"
+    if isinstance(value, (list, tuple)):
+        return f"from_json(:{col}, '{ARRAY_TYPES.get(col, 'array<string>')}')"
+    return f":{col}"
+
+
+def _list_json(col: str, v: Any) -> str:
+    if col in ARRAY_TYPES:  # struct elements stay objects
+        return json.dumps([dict(x) for x in v])
+    return json.dumps([str(x) for x in v])
 
 
 def _params(row: dict[str, Any]) -> dict[str, Any]:
-    return {k: (json.dumps([str(x) for x in v]) if isinstance(v, (list, tuple)) else v) for k, v in row.items()}
+    return {k: (_list_json(k, v) if isinstance(v, (list, tuple)) else v) for k, v in row.items()}
 
 
 def _check(table: str, columns: list[str]) -> None:
