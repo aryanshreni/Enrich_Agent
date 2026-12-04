@@ -1,0 +1,401 @@
+{
+  "source_id": "sap",
+  "run_id": "sap-20261203221049-f80a",
+  "silver_catalog": "semantic_builder_poc",
+  "silver_schema": "sap_silver",
+  "terms": [
+    {
+      "term": "Project",
+      "kind": "entity",
+      "definition": "A unit of delivery work, customer or internal, that has a contract, a team and a lifecycle stage, and against which employees book their time. It is identified by its SAP project code.",
+      "synonyms": [
+        "engagement",
+        "SAP project",
+        "WBS project"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "project_code"
+        },
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "project_code"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Project names are not unique, so always use the project code. On the timesheet, non-project time (leave and holiday, 41,628 lines) has no project and is reported as 'Non-project time (leave/holiday)'. Every timesheet line that has a project code matches a project in the project master.",
+      "decision_ids": [
+        "ee906c6532c14f9095377a906290fe1a"
+      ],
+      "alternative_definition": "Only customer projects (category C), excluding internal projects."
+    },
+    {
+      "term": "HR Hourly Cost",
+      "kind": "measure",
+      "definition": "The cost per hour of an employee as supplied by HR, a second source of hourly cost alongside the employee-level cost. It is a rate, so it is averaged or looked up, never summed.",
+      "synonyms": [
+        "HR cost per hour",
+        "HR cost rate"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_hr_hour_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 412,027 of 531,057 lines, so it is mostly empty. Takes only the values 0, 3, 10, 17 or 22. The currency is not stated in the source. Average it; do not sum it.",
+      "decision_ids": [],
+      "alternative_definition": "The HR hourly cost weighted by recorded hours, instead of a simple average across lines."
+    },
+    {
+      "term": "Organization",
+      "kind": "entity",
+      "definition": "The SAP company or legal/operating unit (for example US Tech, IN Tech, IN Internal Projects) that owns a project. It is used to group projects by owning company.",
+      "synonyms": [
+        "company code",
+        "legal entity",
+        "SAP company",
+        "owning company"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "org_code"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "27 codes share 21 names, so the name is not a unique key. Several codes are named 'BLOCKED - DO NOT USE' (for example 1710 with 7 projects). Only 8 codes have timesheet lines (1701, 1714, 1716, 1799, 1801, 1802, 1816, 1899). The timesheet's own company code (1710 or 1810) is a different field and does not match these project organization codes.",
+      "decision_ids": [],
+      "alternative_definition": "Only active organizations, leaving out the codes named 'BLOCKED - DO NOT USE'."
+    },
+    {
+      "term": "Timesheet Line",
+      "kind": "entity",
+      "definition": "One recorded time entry by an employee on a given day, booked to a project work package or to leave/holiday. It is the basic row for hours, approval and cost reporting.",
+      "synonyms": [
+        "time entry",
+        "time record",
+        "timesheet entry"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "timesheet_line_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Covers 2023-01-01 to 2025-06-30. Possible double entries (4,326 flagged lines) are kept and flagged, not removed, so counts include them.",
+      "decision_ids": [
+        "c04c510750a0434fadc5c80b1041bc58",
+        "ee906c6532c14f9095377a906290fe1a"
+      ],
+      "alternative_definition": "Only lines booked to a project, excluding non-project leave and holiday entries."
+    },
+    {
+      "term": "Employee",
+      "kind": "entity",
+      "definition": "A person who works for the company and records time, or who holds a named role on a project such as manager, accountant, controller, partner or vertical head.",
+      "synonyms": [
+        "staff member",
+        "resource",
+        "consultant",
+        "team member"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "personnel_number"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Project role columns in the project table use SAP personnel IDs; only part of them match personnel numbers on timesheet lines (97 of the 1,552 timesheet employees match a project manager ID), so do not assume every role holder also records time. Names contain personal data.",
+      "decision_ids": [
+        "f5a71b1fbe664a2b9515581211a5996a"
+      ],
+      "alternative_definition": "Only people who record time on customer or internal projects, leaving out people who appear on projects only in an oversight role."
+    },
+    {
+      "term": "Employee Hourly Cost",
+      "kind": "measure",
+      "definition": "The internal cost per hour of an employee's level, used to value each timesheet line. It is a rate, so it is averaged or looked up, never summed.",
+      "synonyms": [
+        "cost per hour",
+        "hourly cost rate",
+        "level cost rate"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_hour_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 180,320 lines; only 22 distinct values, ranging from 0 to 144. The currency is not stated in the source. Average it (ideally hours-weighted); do not sum it.",
+      "decision_ids": [],
+      "alternative_definition": "The cost rate per hour weighted by recorded hours, instead of a simple average across lines."
+    },
+    {
+      "term": "HR Sourced Employee Cost",
+      "kind": "measure",
+      "definition": "The cost of a timesheet line using the HR-supplied hourly cost applied to the hours recorded. It is added up to give an HR-based view of delivery cost.",
+      "synonyms": [
+        "HR cost",
+        "HR labour cost",
+        "HR timesheet cost"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_hr_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 412,027 of 531,057 lines, so totals cover only about 119,000 lines and understate cost. The currency is not stated in the source. It is an alternative valuation of the same hours as the employee-level cost, so do not add the two.",
+      "decision_ids": [],
+      "alternative_definition": "HR cost counted only for project lines, leaving out leave and holiday time."
+    },
+    {
+      "term": "Employee Level Cost",
+      "kind": "measure",
+      "definition": "The cost of a timesheet line, equal to the employee-level hourly cost applied to the hours recorded. It is added up to give delivery cost by project, employee or period.",
+      "synonyms": [
+        "timesheet cost",
+        "labour cost",
+        "delivery cost",
+        "resource cost"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 180,320 lines (12,914 non-project and 167,406 project lines) and 0 on 1,024, so totals understate cost where no rate was applied. The currency is not stated in the source. Do not add it to the HR-sourced cost, which is an alternative valuation of the same hours.",
+      "decision_ids": [],
+      "alternative_definition": "Cost counted only on approved project lines, leaving out leave, holiday and unapproved time."
+    },
+    {
+      "term": "Recorded Hours",
+      "kind": "measure",
+      "definition": "The number of hours an employee recorded on a timesheet line. It is summed to report effort by project, employee, month or approval status.",
+      "synonyms": [
+        "logged hours",
+        "hours booked",
+        "timesheet hours",
+        "effort hours",
+        "time recorded"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "recorded_hours"
+        },
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "recorded_quantity"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Between 0 and 22 hours per line; 1,711 lines have 0 hours. The recorded quantity column equals the hours on every line and is the same measure, so never add the two together. Includes non-project leave/holiday time (41,628 lines) and lines in every approval status. Possible repeated entries (4,326 flagged lines) are kept and flagged, not removed. June 2023 has no lines.",
+      "decision_ids": [
+        "c04c510750a0434fadc5c80b1041bc58",
+        "ee906c6532c14f9095377a906290fe1a"
+      ],
+      "alternative_definition": "Only approved hours on project lines, leaving out leave, holiday and lines that are not approved."
+    },
+    {
+      "term": "Employee Hourly Billing Rate",
+      "kind": "measure",
+      "definition": "The amount billed per hour for an employee's level, used to value each timesheet line at billing terms. It is a rate, so it is averaged or looked up, never summed.",
+      "synonyms": [
+        "bill rate",
+        "billing rate per hour",
+        "hourly rate",
+        "charge-out rate"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_hour_rate"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 180,320 lines; only 18 distinct values, ranging from 0 to 244. The currency is not stated in the source. Average it (ideally hours-weighted); do not sum it.",
+      "decision_ids": [],
+      "alternative_definition": "The billing rate per hour weighted by recorded hours, instead of a simple average across lines."
+    },
+    {
+      "term": "Billable Amount at Employee Rate",
+      "kind": "measure",
+      "definition": "The value of a timesheet line at the employee-level billing rate applied to the hours recorded. It is added up to estimate the revenue potential of recorded time.",
+      "synonyms": [
+        "timesheet revenue",
+        "billable value",
+        "time value at rate",
+        "standard revenue"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_timesheet_latest",
+          "column_name": "emp_level_rate"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Null on 180,320 lines and 0 on 1,024, so totals understate value where no rate was applied. The currency is not stated in the source. It is a rate-based estimate, not invoiced revenue, and it is filled on lines regardless of whether the hours are billable.",
+      "decision_ids": [],
+      "alternative_definition": "Billable value counted only on lines whose billing type is Billable, instead of every line with a rate."
+    },
+    {
+      "term": "Total Contract Value",
+      "kind": "measure",
+      "definition": "The total value of the contract for a project, stated in the project's own currency (USD, INR, CAD, PHP). It is added up across projects only within the same currency.",
+      "synonyms": [
+        "TCV",
+        "contract value",
+        "contract amount",
+        "deal value"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "tcv"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Filled on only 616 of 2,490 projects, and 172 of those are 0, so totals understate the portfolio. Amounts are in different currencies and must not be summed across currencies without conversion. Sum by currency; do not average zero or blank values as if they were real contracts.",
+      "decision_ids": [],
+      "alternative_definition": "Contract value counted only on customer projects with a positive amount, treating a zero value as not recorded."
+    },
+    {
+      "term": "Project Accountant",
+      "kind": "role",
+      "definition": "The employee responsible for the financial bookkeeping and billing administration of a project.",
+      "synonyms": [
+        "finance owner",
+        "billing accountant"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "project_accountant_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "The value 0 on 10 projects means none assigned. Some entries are shared finance team accounts rather than individual people.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Controller",
+      "kind": "role",
+      "definition": "The employee who performs financial control and oversight of a project.",
+      "synonyms": [
+        "finance controller",
+        "delivery controller"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "project_controller_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "The value 0 on 28 projects means none assigned. Only 8 distinct controllers exist, and one controller covers 2,412 projects, so it is not a useful way to split projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Vertical Head",
+      "kind": "role",
+      "definition": "The employee who leads the industry vertical (business unit) that a project belongs to.",
+      "synonyms": [
+        "vertical leader",
+        "business unit head",
+        "industry head"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "vertical_head_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "Null on 1,377 of 2,490 projects. Of these, 406 have no vertical at all, but about 971 have a vertical name and still no head, so a missing head does not mean the project has no vertical. Only 7 distinct heads exist.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Manager",
+      "kind": "role",
+      "definition": "The employee who runs a project day to day and is accountable for its delivery.",
+      "synonyms": [
+        "PM",
+        "delivery manager",
+        "engagement manager"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "project_manager_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "The value 0 on one project means no manager is assigned. About 163 distinct managers across 2,490 projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Partner",
+      "kind": "role",
+      "definition": "The senior sponsor employee who is accountable for the client relationship and overall outcome of a project.",
+      "synonyms": [
+        "engagement partner",
+        "senior sponsor",
+        "executive sponsor"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "sap_projects",
+          "column_name": "project_partner_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "The value 0 on 46 projects means none assigned.",
+      "decision_ids": [],
+      "alternative_definition": null
+    }
+  ],
+  "waivers": [
+    {
+      "table_name": "sap_projects",
+      "column_name": "project_id",
+      "reason": "Surrogate row number of the extract, not an SAP project number; the business identifier is the project code."
+    },
+    {
+      "table_name": "sap_timesheet_latest",
+      "column_name": "is_active",
+      "reason": "Always 1 on every line, so it carries no information; technical flag."
+    }
+  ],
+  "approved_at": "2026-12-04T13:20:31.605051+00:00"
+}
