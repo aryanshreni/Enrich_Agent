@@ -8,12 +8,12 @@ Each run takes one registered source through these stages. Every stage has a dra
 | --- | --- | --- |
 | 1 | Profile | yes |
 | 2 | Enrich | yes |
-| 3 | Business glossary | not yet |
-| 4 | Facts and dimensions | not yet |
-| 5 | Metric views | not yet |
-| 6 | Genie assignment | not yet |
-| 7 | Genie build | not yet |
-| 8 | Benchmarks | not yet |
+| 3 | Business glossary | yes |
+| 4 | Facts and dimensions | yes |
+| 5 | Metric views | yes |
+| 6 | Genie assignment | yes |
+| 7 | Genie build | yes |
+| 8 | Benchmarks | yes |
 
 ## Run flow
 
