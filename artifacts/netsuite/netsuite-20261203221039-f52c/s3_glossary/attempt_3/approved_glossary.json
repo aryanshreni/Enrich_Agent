@@ -1,0 +1,928 @@
+{
+  "source_id": "netsuite",
+  "run_id": "netsuite-20261203221039-f52c",
+  "silver_catalog": "semantic_builder_poc",
+  "silver_schema": "netsuite_silver",
+  "terms": [
+    {
+      "term": "Task Owner",
+      "kind": "role",
+      "definition": "The employee who is responsible for a project task.",
+      "synonyms": [
+        "task lead",
+        "task responsible"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "project_tasks",
+          "column_name": "task_owner_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": null,
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Manager",
+      "kind": "role",
+      "definition": "The employee who manages the delivery of a project.",
+      "synonyms": [
+        "PM",
+        "delivery manager"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_manager_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "Empty for 5 projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Partner",
+      "kind": "role",
+      "definition": "The employee who acts as the senior partner accountable for a project and its customer relationship.",
+      "synonyms": [
+        "engagement partner",
+        "account partner"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_partner_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "Empty for 41 projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Work Date",
+      "kind": "role",
+      "definition": "The calendar date on which the time on a timesheet line was worked. It is the date used to report hours by day, month or period, such as last month.",
+      "synonyms": [
+        "timesheet date",
+        "date worked"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "timesheet_date"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Calendar Date",
+      "caveats": "Dates run from March 2025 to 31 December 2026, so some lines are dated in the future relative to the data load; define 'last month' with a fixed reporting date.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Responsible Manager",
+      "kind": "role",
+      "definition": "The manager responsible for the time booked on a timesheet line.",
+      "synonyms": [
+        "line owner",
+        "timesheet manager"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "manager_employee_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "0 means no manager (27,267 lines).",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Vertical Head",
+      "kind": "role",
+      "definition": "The employee who leads the industry vertical that a project belongs to.",
+      "synonyms": [
+        "vertical head",
+        "vertical lead"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_vertical_head_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "Empty for 33 projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Allocation Requester",
+      "kind": "role",
+      "definition": "The employee who asked for a resource allocation to be made.",
+      "synonyms": [
+        "requested by",
+        "allocation requestor"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "requested_by_employee_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "36 distinct requesters appear.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Project Delivery Head",
+      "kind": "role",
+      "definition": "The employee who heads delivery for a project and is accountable for its execution above the project manager.",
+      "synonyms": [
+        "delivery head",
+        "delivery lead"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_delivery_head_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "Empty for 36 projects.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Billing Legal Entity",
+      "kind": "role",
+      "definition": "The legal entity that bills the customer for the time booked on a timesheet line.",
+      "synonyms": [
+        "billing subsidiary",
+        "invoicing entity"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "billing_subsidiary_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Legal Entity",
+      "caveats": "Value 0 (none) on about 122,500 lines, mostly non-billable time.",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Employee Supervisor",
+      "kind": "role",
+      "definition": "The employee who supervises another employee, i.e. the person's line manager.",
+      "synonyms": [
+        "line manager",
+        "reporting manager",
+        "direct manager"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "employees",
+          "column_name": "supervisor_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": "Employee",
+      "caveats": "0 means no supervisor (49 rows); -5 appears once (the system-type record).",
+      "decision_ids": [],
+      "alternative_definition": null
+    },
+    {
+      "term": "Weekly Timesheet",
+      "kind": "entity",
+      "definition": "The timesheet document that groups several timesheet lines of one employee for submission and approval. Many lines belong to one timesheet.",
+      "synonyms": [
+        "timesheet",
+        "timesheet header",
+        "timesheet document"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "timesheet_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "73,175 distinct timesheets across 421,587 lines.",
+      "decision_ids": [],
+      "alternative_definition": "One timesheet per employee and calendar week, regardless of how the source system numbers the documents."
+    },
+    {
+      "term": "Planned Work",
+      "kind": "measure",
+      "definition": "The number of hours of work planned for a project or a task. Add it up in hours.",
+      "synonyms": [
+        "planned hours",
+        "budgeted hours",
+        "planned effort"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "planned_work"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "planned_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours. 202 of 670 projects have 0 planned work, so planned-versus-actual comparisons cover only part of the projects. Project and task totals may not tie.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "Planned work of billable tasks only, excluding tasks marked non-billable."
+    },
+    {
+      "term": "Recognized Revenue",
+      "kind": "measure",
+      "definition": "Revenue recognized within a reporting period (for example a month) rather than cumulative to date; the data holds only the cumulative figure.",
+      "synonyms": [
+        "earned revenue",
+        "booked revenue"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "recognized_revenue"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Mixed currencies; do not add across currencies. 320 projects have 0 recognized revenue.",
+      "decision_ids": [],
+      "alternative_definition": "Revenue recognized within a reporting period (for example a month) rather than cumulative to date; the data holds only the cumulative figure."
+    },
+    {
+      "term": "Project Task",
+      "kind": "entity",
+      "definition": "A piece of work within a project, with its own status, work quantities in hours and dates. Time and resource allocations can be booked to a task.",
+      "synonyms": [
+        "task",
+        "work package",
+        "work item"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "project_tasks",
+          "column_name": "task_id"
+        },
+        {
+          "table_name": "resource_allocations",
+          "column_name": "task_id"
+        },
+        {
+          "table_name": "timesheets",
+          "column_name": "task_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "2,612 tasks; task names are not unique. 158 timesheet lines and 1 allocation have an unknown task (null, from placeholder 0).",
+      "decision_ids": [
+        "7c8b1311ebf04908a1d24f18df1228d4"
+      ],
+      "alternative_definition": "Only billable tasks (those not marked non-billable), i.e. the work items whose time can be invoiced."
+    },
+    {
+      "term": "Project Total Cost",
+      "kind": "measure",
+      "definition": "The total planned cost of a project, in the project's own currency. Add it up across projects only within one currency.",
+      "synonyms": [
+        "planned project cost",
+        "budgeted cost"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_total_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Planned cost, not actual spend. Mixed currencies (USD, INR, DOP, PHP); do not add across currencies.",
+      "decision_ids": [
+        "3542e38f4400421d952d0afe913348d4"
+      ],
+      "alternative_definition": "Actual cost incurred to date rather than the planned total, if the business prefers a spend view."
+    },
+    {
+      "term": "Thoughtfocus Planned Work",
+      "kind": "measure",
+      "definition": "A company-specific planned work figure for a task, in hours, kept alongside the standard planned work.",
+      "synonyms": [
+        "TF planned hours",
+        "company planned work"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "project_tasks",
+          "column_name": "tf_planned_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Filled for only 32 of 2,612 tasks; empty values are null, not 0.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "Use it instead of standard planned work where present, to give a fuller planned-hours view."
+    },
+    {
+      "term": "Project Contract Margin",
+      "kind": "measure",
+      "definition": "The expected profit on a project, being its contract value minus its planned cost, in the project's own currency. Add it up only within one currency.",
+      "synonyms": [
+        "margin amount",
+        "contract margin"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_contract_margin"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "An amount, not a percentage. A margin percentage text exists in the source but is empty for about 419 projects. Mixed currencies; do not add across currencies.",
+      "decision_ids": [
+        "3542e38f4400421d952d0afe913348d4"
+      ],
+      "alternative_definition": "Margin expressed as a percentage of contract value, averaged by value weight, instead of a currency amount."
+    },
+    {
+      "term": "Timesheet Line",
+      "kind": "entity",
+      "definition": "One entry of time an employee booked on a project and task on a given date, with its approval status and billing details. It is the basic record for utilization and billing reporting.",
+      "synonyms": [
+        "time entry",
+        "time booking",
+        "timesheet entry",
+        "time record"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "id"
+        },
+        {
+          "table_name": "timesheets",
+          "column_name": "record_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "421,587 lines. One record number is shared by two lines that are kept as separate entries (approved decision), so use the line identifier to count lines. Record numbers must not be joined to allocation record numbers.",
+      "decision_ids": [
+        "6fbaf45340d243ea8318b3044c9688fd",
+        "c8ef0071272c45438660e945750f9931"
+      ],
+      "alternative_definition": "Only approved lines, so that unapproved, pending or rejected time is not counted as an entry."
+    },
+    {
+      "term": "Work Breakdown Unit Price",
+      "kind": "measure",
+      "definition": "The unit price of the work breakdown line an allocation is charged against, in the project currency.",
+      "synonyms": [
+        "WBS unit price",
+        "unit price of work"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "wbs_unit_price"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Non-zero on about 11,400 allocations; average about 0.95 and maximum 237.50, so many values are small placeholders. Treat as a price per unit, not a total; do not add it up. Mixed project currencies.",
+      "decision_ids": [
+        "d66e6bb7cc9d482faf327a4ae7217202"
+      ],
+      "alternative_definition": "The hourly price charged for the resource, to be averaged weighted by allocated hours rather than summed."
+    },
+    {
+      "term": "Resource Allocation",
+      "kind": "entity",
+      "definition": "A plan that puts an employee onto a project or task for a period of time with a number of allocated hours. Allocations are used for planned utilization and billing forecasts.",
+      "synonyms": [
+        "resource booking",
+        "staffing allocation",
+        "planned assignment"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "allocation_id"
+        },
+        {
+          "table_name": "resource_allocations",
+          "column_name": "record_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "31,649 rows, each with its own allocation number. The approved decision was to collapse identical repeats, but the silver table still contains about 144 surplus rows (in about 139 groups) that repeat another allocation in every business attribute; these hold about 27,300 of 5.97 million allocated hours (about 0.5%). Count or sum with care, or remove such repeats in gold. The record number equals the allocation number and must not be joined to the timesheet record number.",
+      "decision_ids": [
+        "d58e1d2128bc480fb3c4e5af5f0b72b5",
+        "c8ef0071272c45438660e945750f9931"
+      ],
+      "alternative_definition": "Only confirmed (hard) allocations; the much larger group of tentative (soft) allocations would be treated as pipeline planning rather than firm assignments."
+    },
+    {
+      "term": "Calendar Date",
+      "kind": "entity",
+      "definition": "A day on the calendar, used to place events such as work performed into days, weeks and months.",
+      "synonyms": [
+        "day",
+        "date"
+      ],
+      "column_mappings": [],
+      "is_conceptual": true,
+      "role_of": null,
+      "caveats": null,
+      "decision_ids": [],
+      "alternative_definition": "A fiscal period (fiscal month or quarter) rather than a calendar day, if the business reports on a fiscal calendar."
+    },
+    {
+      "term": "Planned Revenue",
+      "kind": "measure",
+      "definition": "The revenue expected to be earned on a project, in the project's own currency. Add it up only within one currency.",
+      "synonyms": [
+        "forecast revenue",
+        "budgeted revenue"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "planned_revenue"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Mixed currencies; do not add across currencies.",
+      "decision_ids": [],
+      "alternative_definition": "Planned revenue still outstanding, i.e. planned revenue minus recognized revenue."
+    },
+    {
+      "term": "Allocated Work",
+      "kind": "measure",
+      "definition": "The number of hours of a project or task that have been assigned to resources. Add it up in hours.",
+      "synonyms": [
+        "assigned work",
+        "assigned effort"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "allocated_work"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "allocated_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours. A stored total on the project or task; it may not tie to the sum of resource allocation hours.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "Hours allocated only through confirmed (hard) allocations."
+    },
+    {
+      "term": "Calculated Work",
+      "kind": "measure",
+      "definition": "The total hours of work for a project or task as calculated by the system from its schedule. Add it up in hours.",
+      "synonyms": [
+        "system-calculated work",
+        "calculated hours"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "calculated_work"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "calculated_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours. It is a system figure and may differ from planned work.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "The best available estimate of total effort, taking calculated work where planned work is 0."
+    },
+    {
+      "term": "Legal Entity",
+      "kind": "entity",
+      "definition": "One of the company's own legal entities (subsidiaries). It owns customer relationships and projects, and employs people.",
+      "synonyms": [
+        "subsidiary",
+        "operating company",
+        "company entity"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "customers",
+          "column_name": "subsidiary_id"
+        },
+        {
+          "table_name": "customers",
+          "column_name": "subsidiary_no_hierarchy_id"
+        },
+        {
+          "table_name": "employees",
+          "column_name": "subsidiary_id"
+        },
+        {
+          "table_name": "projects",
+          "column_name": "subsidiary_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "The two customer entity identifiers hold identical values in the data. Names exist both with and without the parent hierarchy path.",
+      "decision_ids": [],
+      "alternative_definition": "Only the top-level operating companies, rolling child subsidiaries up to their parent in the hierarchy."
+    },
+    {
+      "term": "Allocation Standard Cost",
+      "kind": "measure",
+      "definition": "The standard cost of a resource allocation as held in the source system.",
+      "synonyms": [
+        "standard cost rate"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "standard_cost"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "0 in every row, so it carries no information.",
+      "decision_ids": [
+        "d66e6bb7cc9d482faf327a4ae7217202"
+      ],
+      "alternative_definition": "The standard hourly cost of the allocated person, if it were populated; today it is not."
+    },
+    {
+      "term": "Employee",
+      "kind": "entity",
+      "definition": "A person, employee or contractor, who works for the company and can book time or be planned onto projects. Employees are the basis for utilization and resource reporting.",
+      "synonyms": [
+        "staff member",
+        "consultant",
+        "team member",
+        "worker",
+        "person"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "employees",
+          "column_name": "employee_id"
+        },
+        {
+          "table_name": "timesheets",
+          "column_name": "employee_id"
+        },
+        {
+          "table_name": "resource_allocations",
+          "column_name": "employee_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "3,706 records including 878 inactive people and 330 contractors. One system-type record has the negative identifier -5. Every timesheet line and allocation matches an employee record.",
+      "decision_ids": [
+        "beaebf48d40a4c098cc73288e337db72"
+      ],
+      "alternative_definition": "Only active people who can be assigned to projects as a resource, excluding inactive staff and non-resource support roles."
+    },
+    {
+      "term": "Customer",
+      "kind": "entity",
+      "definition": "A client account of the company that buys its services. Customers are used to group projects, resource allocations and billing by client.",
+      "synonyms": [
+        "client",
+        "client account",
+        "account"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "customers",
+          "column_name": "customer_id"
+        },
+        {
+          "table_name": "projects",
+          "column_name": "customer_id"
+        },
+        {
+          "table_name": "resource_allocations",
+          "column_name": "customer_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "223 customers, all of the single stage 'Closed Won'. Several California State University accounts are kept as separate customers (approved decision), so report by the customer identifier rather than by name. 8 projects have no customer, and 1,445 allocations have an unknown customer (shown as null).",
+      "decision_ids": [
+        "3b30dbb73535464d8a03d1e6a6de549f",
+        "9c7b7ea070644b0f927899cd082a7c24",
+        "beaebf48d40a4c098cc73288e337db72"
+      ],
+      "alternative_definition": "Only customers that currently have at least one active project, i.e. the live client base rather than every account in the system."
+    },
+    {
+      "term": "Allocated Hours",
+      "kind": "measure",
+      "definition": "The number of hours an employee is planned to work on a project or task under a resource allocation. Add it up in hours for planned utilization and capacity views.",
+      "synonyms": [
+        "scheduled hours",
+        "planned allocation hours",
+        "allocation hours"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "allocated_hours"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours, about 5.97 million in total, almost all from tentative (soft) allocations (hard ones total only 261 hours). 5,318 allocations have 0 hours and values reach 5,000 on one allocation. The table still contains about 144 surplus rows that repeat another allocation in every business attribute, worth about 27,300 hours (roughly 0.5% of the total), so totals are slightly overstated unless these repeats are removed. Allocation periods run up to 2030 and cover whole periods, not single days.",
+      "decision_ids": [
+        "d58e1d2128bc480fb3c4e5af5f0b72b5",
+        "d66e6bb7cc9d482faf327a4ae7217202"
+      ],
+      "alternative_definition": "Hours of confirmed (hard) allocations only, treating tentative allocations as non-binding."
+    },
+    {
+      "term": "Logged Hours",
+      "kind": "measure",
+      "definition": "The number of hours employees booked on timesheet lines, in decimal hours (4 hours 30 minutes is 4.5). It is the main measure for utilization, delivery effort and billing, summed per project, department, customer or period.",
+      "synonyms": [
+        "hours worked",
+        "booked hours",
+        "timesheet hours",
+        "hours logged",
+        "time booked"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "timesheets",
+          "column_name": "hours"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is decimal hours, about 3.19 million in total. Lines run from March 2025 to December 2026: before July 2025 only about 250 lines exist, and volume roughly doubles from August 2026; some lines are dated up to 31 December 2026, after the data load. The total includes Open, Pending and Rejected lines (about 127,000 hours); filter on approval status if only approved time is wanted. Use this column, not the clock-format hours, which cannot be added up. Lines with no project (4) cannot be assigned to a project.",
+      "decision_ids": [
+        "6bcbb1ead2be4cb5b297886f9439e83c",
+        "2c2ec47ad88e4d24bd5ed16e919297b6",
+        "7c8b1311ebf04908a1d24f18df1228d4"
+      ],
+      "alternative_definition": "Only approved hours, so that pending, open and rejected time is excluded from utilization and billing figures."
+    },
+    {
+      "term": "Actual Work",
+      "kind": "measure",
+      "definition": "The number of hours actually booked against a project or a task according to the project record. Add it up in hours.",
+      "synonyms": [
+        "actual hours",
+        "work booked",
+        "booked effort"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "actual_work"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "actual_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours. It is a stored total on the project or task and may not equal the sum of timesheet lines; use logged hours from timesheets for period reporting such as hours per month.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c",
+        "6bcbb1ead2be4cb5b297886f9439e83c"
+      ],
+      "alternative_definition": "Only approved hours booked on the project, so it equals approved timesheet time rather than all booked time."
+    },
+    {
+      "term": "Project",
+      "kind": "entity",
+      "definition": "A unit of customer or internal work that has an owner, a customer, a billing model and a value, and to which tasks, allocations and timesheet hours are booked. It is the main level for delivery and billing reporting.",
+      "synonyms": [
+        "engagement",
+        "job",
+        "delivery project"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_id"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "project_id"
+        },
+        {
+          "table_name": "resource_allocations",
+          "column_name": "project_id"
+        },
+        {
+          "table_name": "timesheets",
+          "column_name": "project_id"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "670 projects. The business project code is not unique: six codes are used by two projects each and both records are kept (approved decision), so identify a project by its identifier. 4 timesheet lines and 13 tasks have an unknown project (null). Includes internal and leave projects as well as customer projects.",
+      "decision_ids": [
+        "d75590e8c43c4effbf757e85f78cc372",
+        "2c2ec47ad88e4d24bd5ed16e919297b6",
+        "052a10dc8e224b57b1bb9647dca07432",
+        "beaebf48d40a4c098cc73288e337db72"
+      ],
+      "alternative_definition": "Only customer projects (excluding internal and leave projects), since those are the ones that generate billing."
+    },
+    {
+      "term": "Remaining Work",
+      "kind": "measure",
+      "definition": "The number of hours of work still left to do on a project or a task. Add it up in hours.",
+      "synonyms": [
+        "remaining hours",
+        "work left",
+        "remaining effort"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "remaining_work"
+        },
+        {
+          "table_name": "projects",
+          "column_name": "project_remaining_time"
+        },
+        {
+          "table_name": "project_tasks",
+          "column_name": "remaining_work"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Unit is hours. The two project-level columns hold identical values (about 4.31 million hours in total). Task totals (about 4.41 million) are not guaranteed to tie to project totals, and 13 tasks have no project.",
+      "decision_ids": [
+        "3542e38f4400421d952d0afe913348d4",
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "Planned work minus actual work, recomputed from the planned and booked figures, rather than the system-calculated remaining figure."
+    },
+    {
+      "term": "Milestone Amount",
+      "kind": "measure",
+      "definition": "Only the amounts on tasks flagged as milestones, ignoring any amounts on other tasks.",
+      "synonyms": [
+        "milestone billing amount",
+        "milestone value"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "project_tasks",
+          "column_name": "milestone_amount"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Of the 2,612 tasks, 412 are flagged as milestones; 336 of them have a non-zero amount and 76 have 0. Not only milestones carry an amount: 72 of the 2,200 non-milestone tasks also have a non-zero amount (about 194,000 in total, versus about 1.33 million on milestone tasks), so filter on the milestone flag when summing billing milestones. Amounts are in the project currency.",
+      "decision_ids": [
+        "0589cf5a4fb84c0ba3ae46e571d1707c"
+      ],
+      "alternative_definition": "Only the amounts on tasks flagged as milestones, ignoring any amounts on other tasks."
+    },
+    {
+      "term": "Project Total Value",
+      "kind": "measure",
+      "definition": "The total contract value of a project, in the project's own currency. Add it up across projects only within one currency.",
+      "synonyms": [
+        "contract value",
+        "project value",
+        "deal value"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "project_total_value"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Held in USD, INR, DOP or PHP (see Currency); no exchange rates available, so do not add across currencies. Roughly USD 9.3 million over 564 USD projects. Some projects have a value of 0.",
+      "decision_ids": [
+        "3542e38f4400421d952d0afe913348d4"
+      ],
+      "alternative_definition": "Contract value of customer projects only that are billable, excluding internal, leave and non-billable projects."
+    },
+    {
+      "term": "Allocation Unit Rate",
+      "kind": "measure",
+      "definition": "The hourly billing rate for the allocated resource, if it were populated; today it is not.",
+      "synonyms": [
+        "rate per unit"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "resource_allocations",
+          "column_name": "unit_rate"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "0 in all rows except one (1.71); do not use for revenue or cost calculations.",
+      "decision_ids": [
+        "d66e6bb7cc9d482faf327a4ae7217202"
+      ],
+      "alternative_definition": "The hourly billing rate for the allocated resource, if it were populated; today it is not."
+    },
+    {
+      "term": "Total Revenue",
+      "kind": "measure",
+      "definition": "The total revenue of a project in its own currency. Add it up only within one currency.",
+      "synonyms": [
+        "project revenue",
+        "total project revenue"
+      ],
+      "column_mappings": [
+        {
+          "table_name": "projects",
+          "column_name": "total_revenue"
+        }
+      ],
+      "is_conceptual": false,
+      "role_of": null,
+      "caveats": "Mixed currencies; do not add across currencies. 269 projects have 0 and one project has a negative value (-6,999.78).",
+      "decision_ids": [],
+      "alternative_definition": "Recognized revenue plus planned revenue still to be recognized, shown as the full expected revenue of the project."
+    }
+  ],
+  "waivers": [
+    {
+      "table_name": "customers",
+      "column_name": "id",
+      "reason": "Export row sequence number, not a business identifier; the customer identifier is the key."
+    },
+    {
+      "table_name": "employees",
+      "column_name": "id",
+      "reason": "Export row sequence number, not a business identifier; the employee identifier is the key."
+    },
+    {
+      "table_name": "projects",
+      "column_name": "id",
+      "reason": "Export row sequence number, not a business identifier; the project identifier is the key."
+    },
+    {
+      "table_name": "project_tasks",
+      "column_name": "id",
+      "reason": "Export row sequence number, not a business identifier; the task identifier is the key."
+    },
+    {
+      "table_name": "resource_allocations",
+      "column_name": "id",
+      "reason": "Export row sequence number, not a business identifier; the allocation identifier is the key."
+    },
+    {
+      "table_name": "timesheets",
+      "column_name": "hours_clock_number",
+      "reason": "Technical duplicate of the hours in hours.minutes notation (4.30 = 4 h 30 min); not additive. Reports use decimal hours (Logged Hours) per the approved decision."
+    }
+  ],
+  "approved_at": "2026-12-07T18:58:55.535194+00:00"
+}
